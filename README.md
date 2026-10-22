@@ -23,17 +23,21 @@ Note: This is simply just a prototype service, not designed to be fully function
 
 Firstly, ensure you create a fork of the repository and clone it.
 
-Also ensure you have `npm` installed.
+Also ensure you have Node 20+ and `npm` installed.
 
-Then run the following commannds
+The frontend lives in `web/` and is built with Vite. Run the following commands
+
+`cd web`
 
 `npm install`
 
 And then run 
 
-`npm start`
+`npm run dev`
 
-to run a local version of the frontend.
+to run a local version of the frontend at http://localhost:3000. `npm run build` outputs the production build to `web/build/`.
+
+Netlify build settings live in `netlify.toml` at the repo root.
 
 ### Page Overview
 
