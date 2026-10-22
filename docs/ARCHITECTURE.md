@@ -11,11 +11,18 @@ Later PRs implement it one piece at a time.
 | Backend (`../fins3645_project`) | Four stages run by hand (`run_stage1_2.py`, `run_stage3_4.py`), with lines commented in and out between runs | Runs once. No schedule, no incremental updates, no stored history. |
 | Outputs | CSVs, plus ~30 matplotlib PNGs and TSV `.txt` tables uploaded by hand to Cloudinary | The frontend shows pictures of charts, not data. Nothing updates. |
 | Frontend | CRA + Tailwind. Pages hard-code Cloudinary URLs and mock news. Fixed grid. | Can't resize panels or hover data. Mostly placeholders. `react-scripts` is deprecated. |
-| External calls | CoinDesk Data API (OHLCV, top list, news) and the **Hugging Face Inference API** (sentiment) | HF breaks the "no other external APIs" rule, so it goes. VADER + the custom lexicon stays. |
+| External calls | CoinDesk Data API (OHLCV, top list, news) and the **Hugging Face Inference API** (sentiment) | The old `api-inference.huggingface.co` endpoint is gone, and free HF accounts no longer get monthly credits, so this call would now cost money. See 3.6. |
 
-Fixed constraints: spend nothing, no new external APIs beyond CoinDesk/CryptoCompare,
-Netlify stays on the free plan at its current domain, and the product is display-only
-(no trading, no accounts that hold money).
+Fixed constraints: spend nothing, Netlify stays on the free plan at its current domain,
+and the product is display-only (no trading, no accounts that hold money). External APIs
+are kept to a short list of exceptions:
+
+| Service | Used for | Free? |
+|---|---|---|
+| CoinDesk Data API | OHLCV, top list, news | "Personal" plan: free, non-commercial, **capped lifetime calls** (see 3.3) |
+| Hugging Face Hub | *downloading* the sentiment model weights once (cached) | Yes, a file download, not paid inference |
+| Google Gemini API | AI summary | Free tier, limits shown per project in AI Studio (see 3.5) |
+| GitHub (Actions + Pages) | running the pipeline, serving the JSON | Yes, on a public repo |
 
 ### Model issues to fix during the port
 
@@ -91,9 +98,9 @@ are the same shape an API server would return, so C becomes a drop-in later.
                  ┌──────────── GitHub (public repo aidantze/tilt.ai) ────────────┐
  CoinDesk API ──▶│ Actions cron ─▶ pipeline/ (Python)                             │
  (OHLCV, news)   │    • ingest  (incremental)                                     │
-                 │    • features / sentiment (VADER + lexicon)                    │
+                 │    • features / sentiment (VADER + lexicon + local HF model)   │
                  │    • model + strategies + metrics                              │
-                 │    • summary (offline NLG)                                     │
+                 │    • summary (Gemini, with template fallback)  ◀── Gemini API  │
                  │    • export  ─▶ JSON (validated against /schema)               │
                  │              └▶ force-push snapshot to `data` branch ─▶ Pages  │
                  └───────────────────────────────────────────────────────────────┘
@@ -111,10 +118,10 @@ tilt.ai/
 │   │   ├── ingest.py    # CoinDesk client: top list, OHLCV, news (incremental)
 │   │   ├── features.py  # stage 2 OHLCV features (grouping fixed)
 │   │   ├── text.py      # cleaning, tokenising, common words
-│   │   ├── sentiment.py # VADER + custom lexicon (HF removed)
+│   │   ├── sentiment.py # VADER + custom lexicon + local distilroberta (transformers)
 │   │   ├── model.py     # OLS / Ridge / GBR, walk-forward, next-day target
 │   │   ├── metrics.py   # Sharpe, Sortino, MDD, rolling vol, correlations
-│   │   ├── summary.py   # offline "AI summary"
+│   │   ├── summary.py   # Gemini summary, template fallback
 │   │   ├── export.py    # writes api/v1/*.json, validates against schema/
 │   │   └── store.py     # read/write Parquet store
 │   ├── lexicon/vader_custom_lexicon.py
@@ -131,8 +138,6 @@ field is one PR that updates the exporter, the schema and the UI together, with 
 checking they agree. It's a solo project, so splitting into two repos would only add
 coordination with nothing in return. Netlify's `base` and `ignore` settings keep
 pipeline-only commits from triggering (and spending) builds.
-
-The course PDFs (`z5360925_part*.pdf`) stay out of the repo.
 
 ### 3.2 Storage
 
@@ -158,17 +163,35 @@ One workflow, two cron triggers, plus a manual trigger:
 
 | Job | Cron (UTC) | Does | Why this cadence |
 |---|---|---|---|
-| `hourly` | `7 * * * *` | Fetch news since the last article ID. Score new articles. Refresh today's partial candle (`limit=2`) for the tracked coins. Rebuild `market`, `news`, `coins/*`, `summary`, `meta`. | News is the fastest-moving input. Hourly is well inside free limits. |
-| `daily` | `20 0 * * *` | Everything in hourly, plus the closed daily candle, refresh of the coin universe (top list), stage-2 features, model retrain (walk-forward), strategies and metrics. | Daily candles close at 00:00 UTC. Retraining more often adds nothing. |
+| `hourly` | `7 * * * *` | Fetch news since the last article ID (1 call). Fetch latest prices for all tracked coins in **one** multi-instrument call (`index/cc/v1/latest/tick?instruments=BTC-USD,ETH-USD,…`, to confirm in step 2). Score new articles. Rebuild `market`, `news`, `coins/*`, `meta`. | News is the fastest-moving input. Costs about 2 calls per run. |
+| `daily` | `20 0 * * *` | Everything in hourly, plus the closed daily candle per coin (`limit=2`), refresh of the coin universe (top list), stage-2 features, model retrain (walk-forward), strategies, metrics and the Gemini summary. | Daily candles close at 00:00 UTC. Retraining more often adds nothing. |
 | `workflow_dispatch` | manual | Either job, plus `--backfill N` for first load. | Bootstrap, debugging. |
 
 - `concurrency: pipeline` so runs never overlap.
-- Each run takes about 2–4 min (most of it installing dependencies, which `actions/setup-python`
-  cache helps). On a public repo the minutes are free.
-- **API budget:** ~50 coins × 24 refreshes + ~24 news pages a day is roughly 1.3k calls/day
-  (~40k/month). **Check this against the free tier of your CoinDesk key.** If it's
-  tight, refresh intraday candles for the top 20 only, or every 2h.
-- `COINDESK_API_KEY` lives in **GitHub Actions secrets**, never in code.
+- Each run takes about 2–4 min (most of it installing dependencies and the cached sentiment
+  model). On a public repo the minutes are free.
+- `COINDESK_API_KEY`, `HF_TOKEN` (optional, faster model download) and `GEMINI_API_KEY`
+  live in **GitHub Actions secrets**, never in code.
+
+**CoinDesk call budget.** The free "Personal" plan (checked on
+developers.coindesk.com/pricing, 2026-10-22) is non-commercial, allows 365 days of
+daily history, 7 days of hourly and 1 hour of minute data, and has **capped lifetime
+calls**: a fixed total that never resets. The page doesn't publish the cap. Your account
+dashboard shows it. That changes the design from "poll often" to "spend calls carefully":
+
+| Item | Calls |
+|---|---|
+| One-off backfill: top list + 50 coins × 365 days + ~6 months of news pages | ~250 |
+| Daily: top list + 50 closed candles | ~51/day |
+| Hourly: 1 news page + 1 multi-coin price call | ~48/day |
+| **Steady state** | **~100/day ≈ 3k/month ≈ 36k/year** |
+
+The pipeline records calls used in `meta.json` and stops calling CoinDesk below a
+configurable floor, so the site keeps serving the last good snapshot instead of breaking.
+Once the real cap is known, it decides the runway. If the cap is small, the fallbacks are:
+track the top 20 coins instead of 50, refresh prices every 3h, or (with your OK, since
+it's another API) get candles from a keyless public exchange endpoint and keep CoinDesk
+for news only.
 - **Frontend freshness:** the app polls `meta.json` every 5 min. If `generated_at` has
   changed, it refetches only the files whose `etag` changed. The UI shows "Updated 12 min ago".
 
@@ -197,17 +220,48 @@ Page by page:
 - **News:** searchable/filterable list (coin, sentiment, date) with links to the source.
 - The login/settings pages stay cosmetic or get removed. Nothing is gated, since this is display-only.
 
-### 3.5 The "AI summary" (no external API)
+### 3.5 The AI summary (Gemini)
 
-| Option | Quality | Cost/complexity | Verdict |
-|---|---|---|---|
-| **Template NLG from computed metrics** ("Market sentiment rose to 0.21 (Greed), led by SOL (+0.38) …") | Accurate by construction | Trivial | ✅ v1 |
-| **Extractive news digest** (TF-IDF + TextRank over the day's headlines, top 3–5 sentences, deduped) | Good, quotes real sources | Small (sklearn + networkx) | ✅ v1, combined with above |
-| Small local LLM in the runner (llama.cpp + ~0.5–1.5B GGUF, e.g. Qwen2.5) | Fluent, but can hallucinate numbers | ~1–3 min CPU per run. Model weights downloaded from the HF Hub (a file download, not an inference API) | Later, optional, daily only, constrained to the computed facts |
+- **Model:** the current Gemini Flash (or Flash-Lite) model on the free tier, called from
+  `summary.py` with the `google-genai` SDK.
+- **Input, not raw articles:** a compact JSON of facts the pipeline already computed (market
+  sentiment and change, fear/greed label, breadth, top movers, strategy signals) plus the
+  ~20 highest-impact headlines with their scores. That keeps it to ~2–4k tokens per call.
+- **Output:** structured JSON (`response_schema`) matching `summary.json`: headline,
+  2–3 short paragraphs, key points that each cite the facts or article IDs they came from.
+  The exporter checks that every number in the text appears in the input facts, and rejects
+  the output if not.
+- **Cadence:** once in the daily job, plus at most every 3h intraday *only when* market
+  sentiment moved by more than a threshold. That's ≤ ~9 calls/day. The free-tier
+  limits are set per project and shown in AI Studio (aistudio.google.com/rate-limit).
+  Third-party reports in 2026 range from ~20 to ~1,500 requests/day for Flash, so the design
+  stays under the low end.
+- **Fallback:** if Gemini errors or hits its quota, the pipeline writes a template summary
+  built from the same facts (`method: "template"`) and keeps going. A missing summary
+  never fails the run.
+- **Note:** Google may use free-tier prompts to improve its products. That's fine here,
+  since the input is public news and computed metrics only.
+- The card is labelled "AI-generated summary (Gemini)", with an "as of" time and source links.
 
-The v1 summary is labelled "Auto-generated summary" and lists the facts it was built from.
+### 3.6 Sentiment: keep the Hugging Face model, run it locally
 
-### 3.6 Data contracts (`api/v1`)
+The current code calls `mrm8488/distilroberta-finetuned-financial-news-sentiment-analysis`
+through the old Inference API. That endpoint no longer exists, and on the replacement
+(Inference Providers) free accounts get **no** monthly credits, so every call would
+need paid credits (checked on huggingface.co/docs/inference-providers/pricing, 2026-10-22).
+
+The same model is small (~82M params, ~330 MB), so the pipeline downloads it once from
+the HF Hub and runs it **inside the GitHub Actions runner** with `transformers` on CPU:
+
+- Same model, same scores (`pos_hf`/`neg_hf`/`neu_hf` → `comp_hf`), averaged with VADER
+  into `comp_avg` exactly as today.
+- $0. No inference API, no credits, no rate limit. The weights are cached with `actions/cache`,
+  so downloads happen only when the cache is cold.
+- An hourly run scores ~50–150 new articles in seconds on CPU. The one-off backfill takes a
+  few minutes.
+- Installs CPU-only `torch` to keep the runner install small.
+
+### 3.7 Data contracts (`api/v1`)
 
 All files carry `schema_version`. Time series are **columnar** (parallel arrays), which is
 about 3x smaller than arrays of objects and maps straight onto chart series. Dates are
@@ -351,7 +405,8 @@ Fear/greed labels: compound ≤ −0.5 Extreme Fear, ≤ −0.05 Fear, < 0.05 Ne
 {
   "schema_version": "1.0.0",
   "as_of": "2026-10-22T05:00:00Z",
-  "method": "template+textrank",
+  "method": "gemini",
+  "model": "gemini-flash-latest",
   "headline": "Sentiment edges into Greed as SOL leads gains",
   "paragraphs": ["Market sentiment rose to 0.21 (Greed) over 87 articles…"],
   "key_points": [
@@ -374,18 +429,21 @@ invalid run fails in CI and the last good snapshot stays live.
   skips pipeline/docs-only commits). The free plan pauses rather than bills when it hits
   its limit, so it can't create charges. Check the current usage allowance on your
   account page.
-- **CoinDesk:** verify the free key's monthly call allowance before turning on hourly candles.
+- **CoinDesk:** lifetime-capped Personal plan. Call counter plus a hard floor (3.3).
+- **Hugging Face:** no inference API calls, only the model download.
+- **Gemini:** free-tier key from AI Studio, no billing account attached (with no billing,
+  it can't charge). ≤ ~9 calls/day, with a template fallback.
 - No paid services, no card on file anywhere.
 
 ## 5. Build order (proposed PRs off this branch)
 
 1. **Repo restructure:** move the React app to `web/`, migrate CRA → Vite, add `netlify.toml`. No visual change.
-2. **Pipeline port:** `pipeline/` package from `fins3645_project`, HF removed, leakage
-   and grouping fixes, Parquet store, JSON export + `schema/`. Runs locally with
+2. **Pipeline port:** `pipeline/` package from `fins3645_project`, HF model run locally,
+   leakage and grouping fixes, CoinDesk call budget, Parquet store, JSON export + `schema/`. Runs locally with
    `python -m tilt_pipeline run --job daily --backfill 365`.
 3. **Automation:** `.github/workflows/pipeline.yml` (hourly + daily cron, secrets,
    force-push `data` branch). Enable Pages from `data` (a repo setting you approve).
 4. **Data layer in the app:** TanStack Query hooks + generated types + "updated X ago".
 5. **Dashboard rebuild:** react-grid-layout + ECharts panels replacing the PNGs.
-6. **Coin, Strategies and News pages**, then the summary card.
+6. **Coin, Strategies and News pages**, then the Gemini summary (pipeline) and its card.
 7. **Cleanup:** remove Cloudinary images and mock data, update the README.
