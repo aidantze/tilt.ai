@@ -11,7 +11,7 @@ Later PRs implement it one piece at a time.
 | Backend (`../fins3645_project`) | Four stages run by hand (`run_stage1_2.py`, `run_stage3_4.py`), with lines commented in and out between runs | Runs once. No schedule, no incremental updates, no stored history. |
 | Outputs | CSVs, plus ~30 matplotlib PNGs and TSV `.txt` tables uploaded by hand to Cloudinary | The frontend shows pictures of charts, not data. Nothing updates. |
 | Frontend | CRA + Tailwind. Pages hard-code Cloudinary URLs and mock news. Fixed grid. | Can't resize panels or hover data. Mostly placeholders. `react-scripts` is deprecated. |
-| External calls | CoinDesk Data API (OHLCV, top list, news) and the **Hugging Face Inference API** (sentiment) | The old `api-inference.huggingface.co` endpoint is gone, and free HF accounts no longer get monthly credits, so this call would now cost money. See 3.6. |
+| External calls | CoinDesk Data API (OHLCV, top list, news; its free plan has since ended) and the **Hugging Face Inference API** (sentiment) | The old `api-inference.huggingface.co` endpoint is gone, and free HF accounts no longer get monthly credits, so this call would now cost money. See 3.6. |
 
 Fixed constraints: spend nothing, Netlify stays on the free plan at its current domain,
 and the product is display-only (no trading, no accounts that hold money). External APIs
@@ -19,7 +19,9 @@ are kept to a short list of exceptions:
 
 | Service | Used for | Free? |
 |---|---|---|
-| CoinDesk Data API | OHLCV, top list, news | "Personal" plan: free, non-commercial, **capped lifetime calls** (see 3.3) |
+| CoinGecko Demo API | top list, prices, daily history | Free key, 10k calls/month, non-commercial, attribution (see 3.3) |
+| Kraken public API | daily OHLC candles | Keyless public market data |
+| GNews | crypto news | Free non-commercial plan, 100 req/day, 12h delay |
 | Hugging Face Hub | *downloading* the sentiment model weights once (cached) | Yes, a file download, not paid inference |
 | Google Gemini API | AI summary | Free tier, limits shown per project in AI Studio (see 3.5) |
 | GitHub (Actions + Pages) | running the pipeline, serving the JSON | Yes, on a public repo |
@@ -82,7 +84,7 @@ runtime and polls for updates.
   inactivity. Public anon keys need careful row-level security. Not needed for
   append-mostly daily data.
 
-### F. Browser-only: frontend calls CoinDesk directly and scores sentiment in JS
+### F. Browser-only: frontend calls the data APIs directly and scores sentiment in JS
 - **Pros:** No backend at all.
 - **Cons:** Exposes the API key, and every visitor uses up your rate limit. You can't
   train or keep history, so the regression and strategies are gone.
@@ -96,7 +98,7 @@ are the same shape an API server would return, so C becomes a drop-in later.
 
 ```
                  ┌──────────── GitHub (public repo aidantze/tilt.ai) ────────────┐
- CoinDesk API ──▶│ Actions cron ─▶ pipeline/ (Python)                             │
+ Data APIs ────▶│ Actions cron ─▶ pipeline/ (Python)                             │
  (OHLCV, news)   │    • ingest  (incremental)                                     │
                  │    • features / sentiment (VADER + lexicon + local HF model)   │
                  │    • model + strategies + metrics                              │
@@ -115,7 +117,7 @@ tilt.ai/
 ├── web/                 # React app (moved from repo root; Netlify base dir = web)
 ├── pipeline/            # Python package (ported from fins3645_project)
 │   ├── tilt_pipeline/
-│   │   ├── ingest.py    # CoinDesk client: top list, OHLCV, news (incremental)
+│   │   ├── ingest.py    # CoinGecko + Kraken (prices), GNews (news), incremental
 │   │   ├── features.py  # stage 2 OHLCV features (grouping fixed)
 │   │   ├── text.py      # cleaning, tokenising, common words
 │   │   ├── sentiment.py # VADER + custom lexicon + local distilroberta (transformers)
@@ -143,7 +145,7 @@ pipeline-only commits from triggering (and spending) builds.
 
 - **Working store:** Parquet files on the `data` branch, `store/`:
   `ohlcv.parquet` (symbol, date, OHLCV), `news.parquet` (one row per article, deduped by
-  CoinDesk `ID`), `sentiment.parquet` (per article scores), `coins.parquet` (universe).
+  article URL hash), `sentiment.parquet` (per article scores), `coins.parquet` (universe).
   Parquet is columnar and compressed, ~10x smaller than CSV, and pandas reads it natively.
 - **Published API:** `api/v1/*.json` on the same branch, served by GitHub Pages.
 - **No git history bloat:** each run rebuilds the `data` branch as a *single orphan commit*
@@ -163,35 +165,57 @@ One workflow, two cron triggers, plus a manual trigger:
 
 | Job | Cron (UTC) | Does | Why this cadence |
 |---|---|---|---|
-| `hourly` | `7 * * * *` | Fetch news since the last article ID (1 call). Fetch latest prices for all tracked coins in **one** multi-instrument call (`index/cc/v1/latest/tick?instruments=BTC-USD,ETH-USD,…`, to confirm in step 2). Score new articles. Rebuild `market`, `news`, `coins/*`, `meta`. | News is the fastest-moving input. Costs about 2 calls per run. |
-| `daily` | `20 0 * * *` | Everything in hourly, plus the closed daily candle per coin (`limit=2`), refresh of the coin universe (top list), stage-2 features, model retrain (walk-forward), strategies, metrics and the Gemini summary. | Daily candles close at 00:00 UTC. Retraining more often adds nothing. |
-| `workflow_dispatch` | manual | Either job, plus `--backfill N` for first load. | Bootstrap, debugging. |
+| `hourly` | `7 * * * *` | CoinGecko `/coins/markets` for all tracked coins (1 call: price, 24h high/low/volume, market cap). GNews: 1 market query + up to 2 rotating coin queries. Score new articles. Rebuild `market`, `news`, `coins/*`, `meta`. | News is the fastest-moving input. About 1 price call and ≤3 news calls per run. |
+| `daily` | `20 0 * * *` | Everything in hourly, plus yesterday's daily candle per coin (Kraken where listed, otherwise CoinGecko 30-min candles aggregated to the UTC day), refresh of the coin universe, stage-2 features, model retrain (walk-forward), strategies, metrics and the Gemini summary. | Daily candles close at 00:00 UTC. Retraining more often adds nothing. |
+| `workflow_dispatch` | manual | Either job, plus `--backfill` for first load. | Bootstrap, debugging. |
 
 - `concurrency: pipeline` so runs never overlap.
 - Each run takes about 2–4 min (most of it installing dependencies and the cached sentiment
   model). On a public repo the minutes are free.
-- `COINDESK_API_KEY`, `HF_TOKEN` (optional, faster model download) and `GEMINI_API_KEY`
-  live in **GitHub Actions secrets**, never in code.
+- `COINGECKO_DEMO_API_KEY`, `GNEWS_API_KEY`, `HF_TOKEN` (optional, faster model download)
+  and `GEMINI_API_KEY` live in **GitHub Actions secrets**, never in code. Locally they
+  live in a gitignored `.env`.
 
-**CoinDesk call budget.** The free "Personal" plan (checked on
-developers.coindesk.com/pricing, 2026-10-22) is non-commercial, allows 365 days of
-daily history, 7 days of hourly and 1 hour of minute data, and has **capped lifetime
-calls**: a fixed total that never resets. The page doesn't publish the cap. Your account
-dashboard shows it. That changes the design from "poll often" to "spend calls carefully":
+**Data sources (CoinDesk's free plan has ended).** Checked 2026-12-10 against the official
+pricing/docs pages and with live test calls:
 
-| Item | Calls |
-|---|---|
-| One-off backfill: top list + 50 coins × 365 days + ~6 months of news pages | ~250 |
-| Daily: top list + 50 closed candles | ~51/day |
-| Hourly: 1 news page + 1 multi-coin price call | ~48/day |
-| **Steady state** | **~100/day ≈ 3k/month ≈ 36k/year** |
+| Need | Source | Plan | Limits that matter |
+|---|---|---|---|
+| Top-50 universe, current price, 24h stats, market cap | **CoinGecko Demo API** (free key, no card) | $0, no trial wording, "accessible to all CoinGecko users at zero cost" | 10k calls/month, 100/min, 1 year of daily history. Non-commercial (commercial licence starts at paid Basic). **Attribution required**: "Data provided by CoinGecko" with a link. |
+| 365-day daily backfill (close, volume, market cap) | CoinGecko `/coins/{id}/market_chart?days=365&interval=daily` | same | Daily close/volume only. Free OHLC for 365 days comes as **4-day** candles; `interval=daily` OHLC is paid-only. |
+| True daily OHLC candles | **Kraken public `/0/public/OHLC`** (keyless) | public market data | Daily candles, last 720 days, per pair. Only coins Kraken lists. Counter-based rate limit, fine for ~50 calls/day. |
+| Crypto news | **GNews free** (free key) | "for non-commercial projects". Paid plans fall back to Free when they end, so Free is permanent. | 100 req/day, 10 articles/req, **12h delay**, last 30 days, content cut to **250 chars**. Attribution appreciated, not required. |
+| Backup news (optional) | NewsData.io free (crypto endpoint) | "for testing & personal projects" | 200 credits/day, 12h delay, 48h history. Attribution required. Terms say "personal or internal business purposes", so a public dashboard is a grey area. Ask them before enabling. |
 
-The pipeline records calls used in `meta.json` and stops calling CoinDesk below a
-configurable floor, so the site keeps serving the last good snapshot instead of breaking.
-Once the real cap is known, it decides the runway. If the cap is small, the fallbacks are:
-track the top 20 coins instead of 50, refresh prices every 3h, or (with your OK, since
-it's another API) get candles from a keyless public exchange endpoint and keep CoinDesk
-for news only.
+Ruled out: **CoinDesk** (free plan ended, and the news endpoint now returns
+401 "API key required"), **CryptoPanic** (now paid-only, from $50/week), **NewsAPI.org**
+(free plan is development-only, no production), **CoinDesk / Cointelegraph RSS** (their
+terms forbid automated access, and Cointelegraph also bans AI processing of its content),
+**CoinPaprika** (free plan refuses historical OHLCV), **CoinCap v2** (shut down), and
+**Binance** (keyless and generous, but `api.binance.com` blocks US IPs and GitHub's
+runners are in the US). Binance.US (`api.binance.us`) is a possible extra candle source
+if Kraken's coverage isn't enough.
+
+**What this changes:**
+- **Sentiment runs on title + description.** No free source gives full article bodies (GNews
+  cuts content at 250 chars), so the old `n_words > 200` filter goes. VADER and the
+  distilroberta model both work well on headline-length text.
+- **News lags by ~12h** on the free tier. The UI labels it ("headlines appear ~12h after
+  publication"). Prices stay hourly.
+- **OHLC history:** coins listed on Kraken get full daily candles from day one. For the rest,
+  the backfill has close/volume only (price line instead of candles), and real candles
+  build up daily from then on. Model features move to returns, volume and volatility, which
+  are better features anyway and don't need open/high/low.
+
+| Call budget | CoinGecko | GNews | Kraken |
+|---|---|---|---|
+| One-off backfill | ~51 (markets + 50 × market_chart) | ~30 (30 days, market + top coins) | ~50 (one 720-day call per pair) |
+| Hourly × 24 | 24/day | ≤72/day | – |
+| Daily | ≤50 (aggregating candles for non-Kraken coins) | – | ≤50 |
+| **Steady state** | **~2.2k/month of 10k** | **≤72/day of 100** | well under its limit |
+
+The pipeline records calls used per source in `meta.json` and backs off on 429s. If a
+source fails, the site keeps serving the last good snapshot.
 - **Frontend freshness:** the app polls `meta.json` every 5 min. If `generated_at` has
   changed, it refetches only the files whose `etag` changed. The UI shows "Updated 12 min ago".
 
@@ -366,8 +390,9 @@ Fear/greed labels: compound ≤ −0.5 Extreme Fear, ≤ −0.05 Fear, < 0.05 Ne
       "id": "53812345",
       "title": "…",
       "snippet": "First ~240 chars of the body…",
-      "url": "https://www.coindesk.com/…",
-      "source": "CoinDesk",
+      "url": "https://…",
+      "source": "Decrypt",
+      "provider": "gnews",
       "image_url": "https://…",
       "published_at": "2026-10-22T04:41:00Z",
       "symbols": ["BTC", "MARKET"],
@@ -429,7 +454,8 @@ invalid run fails in CI and the last good snapshot stays live.
   skips pipeline/docs-only commits). The free plan pauses rather than bills when it hits
   its limit, so it can't create charges. Check the current usage allowance on your
   account page.
-- **CoinDesk:** lifetime-capped Personal plan. Call counter plus a hard floor (3.3).
+- **CoinGecko / GNews / Kraken:** free plans only, with per-source call counters (3.3). The
+  footer carries "Data provided by CoinGecko" and a news-source credit.
 - **Hugging Face:** no inference API calls, only the model download.
 - **Gemini:** free-tier key from AI Studio, no billing account attached (with no billing,
   it can't charge). ≤ ~9 calls/day, with a template fallback.
@@ -439,7 +465,7 @@ invalid run fails in CI and the last good snapshot stays live.
 
 1. **Repo restructure:** move the React app to `web/`, migrate CRA → Vite, add `netlify.toml`. No visual change.
 2. **Pipeline port:** `pipeline/` package from `fins3645_project`, HF model run locally,
-   leakage and grouping fixes, CoinDesk call budget, Parquet store, JSON export + `schema/`. Runs locally with
+   leakage and grouping fixes, free-source ingest (CoinGecko, Kraken, GNews), Parquet store, JSON export + `schema/`. Runs locally with
    `python -m tilt_pipeline run --job daily --backfill 365`.
 3. **Automation:** `.github/workflows/pipeline.yml` (hourly + daily cron, secrets,
    force-push `data` branch). Enable Pages from `data` (a repo setting you approve).
