@@ -16,7 +16,7 @@ from .http import HttpClient
 BASE_URL = "https://gnews.io/api/v4"
 
 ARTICLE_COLUMNS = [
-    "article_id", "provider", "provider_id", "title", "description", "content", "url",
+    "article_id", "provider", "provider_id", "title", "description", "url",
     "image_url", "published_at", "source_name", "source_url", "lang", "query", "fetched_at",
 ]
 
@@ -58,7 +58,7 @@ class GNewsClient:
             "max": max_articles,
             "sortby": "publishedAt",
             "in": "title,description",
-            "nullable": "content,image",
+            "nullable": "image",
         }
         if since is not None:
             params["from"] = iso_z(since)
@@ -78,7 +78,6 @@ class GNewsClient:
                 "provider_id": art.get("id"),
                 "title": art.get("title"),
                 "description": art.get("description"),
-                "content": art.get("content"),
                 "url": url,
                 "image_url": art.get("image"),
                 "published_at": art.get("publishedAt"),

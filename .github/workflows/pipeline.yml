@@ -1,0 +1,97 @@
+# Scheduled data pipeline. Schedules only run from the default branch (main).
+# Each run: restore the store from the `data` branch -> ingest/score/model -> data checks
+# -> export api/v1 -> force-push one snapshot commit to `data` (served by GitHub Pages).
+# If any step fails nothing is pushed, so the site keeps the last good data.
+name: Pipeline
+
+on:
+  schedule:
+    - cron: "7 * * * *"    # hourly: prices, news, sentiment, export
+    - cron: "20 0 * * *"   # daily: + yesterday's candles, coin list, model rerun
+  workflow_dispatch:
+    inputs:
+      job:
+        description: "Which job to run"
+        type: choice
+        options: [hourly, daily, backfill]
+        default: hourly
+
+permissions:
+  contents: write   # push the data branch; nothing else
+
+concurrency:
+  group: pipeline
+  cancel-in-progress: false   # queue, never overlap or kill a run mid-push
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: pipeline
+    env:
+      COINGECKO_DEMO_API_KEY: ${{ secrets.COINGECKO_DEMO_API_KEY }}
+      GNEWS_API_KEY: ${{ secrets.GNEWS_API_KEY }}
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - name: Pick job
+        id: job
+        working-directory: .
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            job="${{ inputs.job }}"
+          elif [ "${{ github.event.schedule }}" = "20 0 * * *" ]; then
+            job=daily
+          else
+            job=hourly
+          fi
+          echo "job=$job" >> "$GITHUB_OUTPUT"
+          echo "Running $job"
+
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pipeline/pyproject.toml
+
+      - name: Install (CPU-only torch)
+        run: |
+          python -m pip install --upgrade pip
+          pip install --extra-index-url https://download.pytorch.org/whl/cpu -e ".[hf]"
+
+      - name: Cache Hugging Face model
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-distilroberta-financial-v1
+
+      - name: Restore store from data branch
+        run: scripts/data_branch.sh restore
+
+      - name: Run pipeline
+        run: |
+          case "${{ steps.job.outputs.job }}" in
+            backfill) python -m tilt_pipeline backfill && python -m tilt_pipeline ingest --job daily ;;
+            daily)    python -m tilt_pipeline ingest --job daily ;;
+            *)        python -m tilt_pipeline ingest --job hourly ;;
+          esac
+
+      - name: Publish to data branch
+        run: scripts/data_branch.sh publish
+
+      - name: Keep a copy of the store (rollback)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: store-${{ github.run_id }}
+          path: pipeline/data/store
+          retention-days: 14
+          if-no-files-found: ignore

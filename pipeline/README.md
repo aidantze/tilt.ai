@@ -8,7 +8,7 @@ sentiment, models and the JSON export for the web app. See `../docs/ARCHITECTURE
 ```sh
 cd pipeline
 python3.12 -m venv .venv
-.venv/bin/pip install -e ".[dev]"
+.venv/bin/pip install -e ".[dev,hf]"   # hf = local sentiment model (torch); drop it for VADER only
 cp .env.example .env   # then paste your keys into .env
 ```
 
@@ -98,3 +98,23 @@ fresh data, sentiment in [-1, 1]) and then `export.py`, which writes
 - `meta.json` lists each file's etag. A file whose content didn't change keeps its old
   `updated_at`, so the frontend only refetches what changed.
 - `summary.json` is a template built from the computed numbers until Phase 8 adds Gemini.
+
+## Automation (GitHub Actions)
+
+- `.github/workflows/pipeline.yml` runs `ingest --job hourly` at :07 every hour and
+  `ingest --job daily` at 00:20 UTC, plus a manual Run button (hourly, daily or backfill).
+  Schedules only run once the workflow is on `main`.
+- Each run restores the store from the `data` branch, runs the pipeline, and if checks and
+  export pass, force-pushes a single snapshot commit (`store/` + `api/v1/`) back to `data`
+  with `scripts/data_branch.sh`. A failed run pushes nothing. Each run's store is also kept
+  as a 14-day artifact for rollback.
+- GitHub Pages serves the `data` branch, so the site reads
+  `https://aidantze.github.io/tilt.ai/api/v1/meta.json`.
+- `.github/workflows/test.yml` runs ruff and the unit tests on PRs (no secrets, no network).
+- News is kept in full for 180 days, then only as daily sentiment averages. The article body
+  excerpt isn't stored, since `data` (like the whole repo) is public.
+
+```sh
+scripts/data_branch.sh restore   # pull the live store from the data branch into data/store
+scripts/data_branch.sh publish   # push data/store + data/site/api to the data branch
+```

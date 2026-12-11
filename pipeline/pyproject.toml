@@ -14,12 +14,12 @@ dependencies = [
     "python-dotenv>=1.0",
     "scikit-learn>=1.4",
     "vaderSentiment>=3.3",
-    "transformers>=4.44",
-    "torch>=2.2",
     "jsonschema>=4.21",
 ]
 
 [project.optional-dependencies]
+# Local Hugging Face sentiment model. Without it, sentiment falls back to VADER only.
+hf = ["transformers>=4.44", "torch>=2.2"]
 dev = ["pytest>=8", "responses>=0.25", "ruff>=0.5"]
 
 [tool.setuptools.packages.find]

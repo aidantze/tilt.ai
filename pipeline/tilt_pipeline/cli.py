@@ -88,6 +88,7 @@ def cmd_ingest(args, settings: Settings) -> int:
     results.append(ingest.fetch_news(store, clients, universe))
     results.append(process.score_news(store, settings.hf_token))
     if args.job == "daily":
+        results.append(ingest.prune_news(store))
         results.append(process.run_model(store))
     _finish_run(store, clients, args.job, started, results)
     warnings = [w for r in results for w in r.warnings]

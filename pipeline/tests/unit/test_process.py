@@ -46,3 +46,27 @@ def test_score_then_model_end_to_end(tmp_path):
 def test_model_warns_without_enough_history(tmp_path):
     store = seed_store(tmp_path, days=50)
     assert process.run_model(store).warnings
+
+
+def test_prune_keeps_180_days_drops_content_and_preserves_old_daily_sentiment(tmp_path):
+    from tilt_pipeline import ingest
+    store = seed_store(tmp_path)
+    news = store.read("news").assign(content="body excerpt")
+    old = news.iloc[[0]].assign(article_id="old", title="Bitcoin soars to record",
+                                published_at=pd.Timestamp("2026-04-01T10:00Z"))
+    store.write("news", pd.concat([news, old], ignore_index=True))
+    process.score_news(store, use_hf=False)
+    before = store.read("daily_sentiment")
+    assert (pd.to_datetime(before["date"]) == "2026-04-01").any()
+
+    r = ingest.prune_news(store, now=pd.Timestamp("2026-11-30T00:20Z"))
+    assert (r.rows_added, r.rows_total) == (-1, 2)
+    kept = store.read("news")
+    assert "content" not in kept.columns and "old" not in set(kept["article_id"])
+    assert "old" not in set(store.read("sentiment")["article_id"])
+
+    process.score_news(store, use_hf=False)
+    after = store.read("daily_sentiment")
+    pd.testing.assert_frame_equal(after.sort_values(["symbol", "date"]).reset_index(drop=True),
+                                  before.sort_values(["symbol", "date"]).reset_index(drop=True),
+                                  check_dtype=False)

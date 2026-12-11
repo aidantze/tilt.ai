@@ -1,0 +1,31 @@
+# Unit tests on every PR (and push to main) that touches the pipeline or schemas.
+# No secrets, no network calls, no model download: e2e/live/slow tests are manual-only.
+name: Tests
+
+on:
+  pull_request:
+    paths: ["pipeline/**", "schema/**", ".github/workflows/**"]
+  push:
+    branches: [main]
+    paths: ["pipeline/**", "schema/**", ".github/workflows/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: pipeline
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pipeline/pyproject.toml
+      - run: pip install -e ".[dev]"
+      - run: ruff check .
+      - run: pytest -q
