@@ -170,8 +170,8 @@ One workflow, two cron triggers, plus a manual trigger:
 
 | Job | Cron (UTC) | Does | Why this cadence |
 |---|---|---|---|
-| `hourly` | `7 * * * *` | CoinGecko `/coins/markets` for all tracked coins (1 call: price, 24h high/low/volume, market cap). GNews: 1 market query + up to 2 rotating coin queries. Score new articles. Rebuild `market`, `news`, `coins/*`, `meta`. | News is the fastest-moving input. About 1 price call and ≤3 news calls per run. |
-| `daily` | `20 0 * * *` | Everything in hourly, plus yesterday's daily candle per coin (Kraken where listed, otherwise CoinGecko 4-hour candles aggregated to the UTC day), refresh of the coin universe, stage-2 features, model retrain (walk-forward), strategies, metrics and the Gemini summary. | Daily candles close at 00:00 UTC. Retraining more often adds nothing. |
+| `hourly` | `23 * * * *` | CoinGecko `/coins/markets` for all tracked coins (1 call: price, 24h high/low/volume, market cap). GNews: 1 market query + up to 2 rotating coin queries. Score new articles. Rebuild `market`, `news`, `coins/*`, `meta`. | News is the fastest-moving input. About 1 price call and ≤3 news calls per run. |
+| `daily` | `41 0 * * *` | Everything in hourly, plus yesterday's daily candle per coin (Kraken where listed, otherwise CoinGecko 4-hour candles aggregated to the UTC day), refresh of the coin universe, stage-2 features, model retrain (walk-forward), strategies, metrics and the Gemini summary. | Daily candles close at 00:00 UTC. Retraining more often adds nothing. |
 | `workflow_dispatch` | manual | Either job, plus `--backfill` for first load. | Bootstrap, debugging. |
 
 - `concurrency: pipeline` so runs never overlap.
@@ -463,7 +463,7 @@ invalid run fails in CI and the last good snapshot stays live.
 ### 3.8 Pipeline stages
 
 ```
-                 ┌─ daily 00:20 UTC ─┐   ┌──── hourly :07 ────┐
+                 ┌─ daily 00:41 UTC ─┐   ┌──── hourly :23 ────┐
                  ▼                   │   ▼                    │
 1. UNIVERSE   CoinGecko /coins/markets (top 50 by mcap) → drop stablecoins/wrapped
               Kraken /AssetPairs (1 keyless call) → map BTC→XXBTZUSD, DOGE→XDGUSD…

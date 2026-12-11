@@ -453,6 +453,10 @@ def _pipeline_commit() -> str | None:
         return None
 
 
+# Minute past the hour of the scheduled hourly run (.github/workflows/pipeline.yml).
+HOURLY_MINUTE = 23
+
+
 def build_meta(inp: Inputs, texts: dict[str, str], previous: dict | None, job: str,
                warnings: list[str]) -> dict:
     prev_files = (previous or {}).get("files", {})
@@ -462,7 +466,7 @@ def build_meta(inp: Inputs, texts: dict[str, str], previous: dict | None, job: s
         old = prev_files.get(name, {})
         files[name] = {"etag": tag,
                        "updated_at": old["updated_at"] if old.get("etag") == tag else iso(inp.now)}
-    nxt = inp.now.floor("h") + timedelta(minutes=7)
+    nxt = inp.now.floor("h") + timedelta(minutes=HOURLY_MINUTE)
     if nxt <= inp.now:
         nxt += timedelta(hours=1)
     news_from = inp.news["published_at"].min() if not inp.news.empty else None

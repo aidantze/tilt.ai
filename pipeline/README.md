@@ -101,8 +101,8 @@ fresh data, sentiment in [-1, 1]) and then `export.py`, which writes
 
 ## Automation (GitHub Actions)
 
-- `.github/workflows/pipeline.yml` runs `ingest --job hourly` at :07 every hour and
-  `ingest --job daily` at 00:20 UTC, plus a manual Run button (hourly, daily or backfill).
+- `.github/workflows/pipeline.yml` runs `ingest --job hourly` at :23 every hour and
+  `ingest --job daily` at 00:41 UTC, plus a manual Run button (hourly, daily or backfill).
   Schedules only run once the workflow is on `main`.
 - Each run restores the store from the `data` branch, runs the pipeline, and if checks and
   export pass, force-pushes a single snapshot commit (`store/` + `api/v1/`) back to `data`
