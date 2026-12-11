@@ -2,6 +2,7 @@
 
     python -m tilt_pipeline backfill [--days 365] [--news-days 30] [--skip-news]
     python -m tilt_pipeline ingest --job hourly|daily
+    python -m tilt_pipeline process [--skip-model] [--no-hf] [--rescore]
     python -m tilt_pipeline check-keys
 """
 from __future__ import annotations
@@ -15,7 +16,7 @@ from datetime import datetime, timezone
 
 import requests
 
-from . import ingest
+from . import ingest, process
 from .config import Settings, load_settings
 from .sources import CoinGeckoClient, GNewsClient, KrakenClient, SourceError
 from .store import Store
@@ -68,7 +69,28 @@ def cmd_ingest(args, settings: Settings) -> int:
     if args.job == "daily":
         results.append(ingest.update_daily_candles(store, clients, universe, snapshot))
     results.append(ingest.fetch_news(store, clients, universe))
+    results.append(process.score_news(store, settings.hf_token))
+    if args.job == "daily":
+        results.append(process.run_model(store))
     return _finish_run(store, clients, args.job, started, results)
+
+
+def cmd_process(args, settings: Settings) -> int:
+    """Score news and rerun the model on what's already stored (no API calls)."""
+    store, started = Store(settings.store_dir), time.monotonic()
+    results = [process.score_news(store, settings.hf_token, use_hf=not args.no_hf,
+                                  rescore=args.rescore)]
+    if not args.skip_model:
+        results.append(process.run_model(store))
+    run = {"job": "process", "seconds": round(time.monotonic() - started, 1),
+           "steps": {r.name: {"added": r.rows_added, "total": r.rows_total,
+                              "warnings": r.warnings} for r in results}}
+    print(json.dumps(run, indent=2))
+    model_state = store.read_state().get("model")
+    if model_state and not args.skip_model:
+        print(json.dumps({k: model_state[k] for k in ("test_window", "metrics", "fit")},
+                         indent=2))
+    return 0
 
 
 def cmd_check_keys(args, settings: Settings) -> int:
@@ -130,6 +152,12 @@ def build_parser() -> argparse.ArgumentParser:
     i = sub.add_parser("ingest", help="incremental update")
     i.add_argument("--job", choices=["hourly", "daily"], required=True)
     i.set_defaults(func=cmd_ingest)
+
+    pr = sub.add_parser("process", help="score news and rerun the model on stored data")
+    pr.add_argument("--skip-model", action="store_true")
+    pr.add_argument("--no-hf", action="store_true", help="VADER only, skip the local HF model")
+    pr.add_argument("--rescore", action="store_true", help="rescore every article")
+    pr.set_defaults(func=cmd_process)
 
     k = sub.add_parser("check-keys", help="check which API keys are set and accepted")
     k.set_defaults(func=cmd_check_keys)
