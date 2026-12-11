@@ -83,6 +83,22 @@ account linked). With billing on, every call is charged.
    Variables → New repository variable `TILT_GEMINI_SUMMARY` = `1`.
 3. **Guardrails:** edit `web/netlify/tiltee/prompt.ts`.
 
+## Turning on the backup pipeline scheduler (owner)
+
+GitHub's own schedule can skip runs for hours. Netlify can start the pipeline every hour
+instead (free; a scheduled function uses a tiny share of the monthly credits).
+
+1. GitHub → your avatar → Settings → Developer settings → Personal access tokens →
+   **Fine-grained tokens** → Generate new token.
+   - Name: `tilt-pipeline-scheduler`. Expiration: up to 1 year (set a reminder to renew).
+   - Repository access: **Only select repositories** → `tilt.ai`.
+   - Permissions → Repository permissions → **Actions: Read and write**. Leave everything
+     else at "No access".
+2. Netlify → the site → Project configuration → Environment variables → add
+   `PIPELINE_DISPATCH_TOKEN` with that token, scope **Functions**. Redeploy.
+3. Check: Netlify → Logs → Functions → `pipeline-hourly` shows "Dispatched hourly run" at
+   :23 each hour (or press **Run now**), and GitHub → Actions → Pipeline shows the run.
+
 ## Behaviour notes
 
 - Logged-in state lives in session storage (survives navigation and reload in a tab); the
