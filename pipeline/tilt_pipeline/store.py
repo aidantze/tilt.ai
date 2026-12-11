@@ -18,6 +18,7 @@ TABLE_KEYS = {
     "ohlcv": ["symbol", "date"],
     "snapshots": ["symbol", "snapshot_at"],
     "news": ["article_id"],
+    "sentiment": ["article_id"],
 }
 
 MAX_RUNS_KEPT = 100

@@ -171,7 +171,7 @@ One workflow, two cron triggers, plus a manual trigger:
 | Job | Cron (UTC) | Does | Why this cadence |
 |---|---|---|---|
 | `hourly` | `7 * * * *` | CoinGecko `/coins/markets` for all tracked coins (1 call: price, 24h high/low/volume, market cap). GNews: 1 market query + up to 2 rotating coin queries. Score new articles. Rebuild `market`, `news`, `coins/*`, `meta`. | News is the fastest-moving input. About 1 price call and ≤3 news calls per run. |
-| `daily` | `20 0 * * *` | Everything in hourly, plus yesterday's daily candle per coin (Kraken where listed, otherwise CoinGecko 30-min candles aggregated to the UTC day), refresh of the coin universe, stage-2 features, model retrain (walk-forward), strategies, metrics and the Gemini summary. | Daily candles close at 00:00 UTC. Retraining more often adds nothing. |
+| `daily` | `20 0 * * *` | Everything in hourly, plus yesterday's daily candle per coin (Kraken where listed, otherwise CoinGecko 4-hour candles aggregated to the UTC day), refresh of the coin universe, stage-2 features, model retrain (walk-forward), strategies, metrics and the Gemini summary. | Daily candles close at 00:00 UTC. Retraining more often adds nothing. |
 | `workflow_dispatch` | manual | Either job, plus `--backfill` for first load. | Bootstrap, debugging. |
 
 - `concurrency: pipeline` so runs never overlap.
@@ -462,7 +462,7 @@ invalid run fails in CI and the last good snapshot stays live.
               Kraken /AssetPairs (1 keyless call) → map BTC→XXBTZUSD, DOGE→XDGUSD…
                                      │
 2. INGEST     prices  ─ hourly: CoinGecko /coins/markets (1 call, all coins) → snapshots.parquet
-                      └ daily:  Kraken OHLC (listed coins) or CoinGecko 30-min candles
+                      └ daily:  Kraken OHLC (listed coins) or CoinGecko 4-hour candles
                                 aggregated to the UTC day (the rest) → ohlcv.parquet
               news    ─ GNews: 1 market query + 2 rotating coin queries, since the last cursor
                                 → news.parquet (deduped by URL hash)
@@ -489,7 +489,7 @@ Each provider sits behind its own client in `sources/`. Swapping a provider chan
 
 | Layer | What it covers | When it runs |
 |---|---|---|
-| **Unit tests** (pytest, no network) | Per-symbol rolling windows (no cross-coin bleed), returns/drawdown vs hand-computed values. **No leakage:** next-day target, train dates < test dates, editing future rows can't change past predictions. Sharpe/Sortino/MDD on known series. 30-min → daily candle aggregation on UTC boundaries. Kraken symbol aliases (XBT→BTC, XDG→DOGE) and the stablecoin filter. News dedupe, coin tagging, fetch cursor. Lexicon overrides and VADER + HF averaging (HF model faked). Gemini fallback and rejection of made-up numbers. Store upsert is idempotent. | **Every PR** touching `pipeline/` or `schema/` (`test.yml`), and locally with `pytest` |
+| **Unit tests** (pytest, no network) | Per-symbol rolling windows (no cross-coin bleed), returns/drawdown vs hand-computed values. **No leakage:** next-day target, train dates < test dates, editing future rows can't change past predictions. Sharpe/Sortino/MDD on known series. Intraday → daily candle aggregation on UTC boundaries. Kraken symbol aliases (XBT→BTC, XDG→DOGE) and the stablecoin filter. News dedupe, coin tagging, fetch cursor. Lexicon overrides and VADER + HF averaging (HF model faked). Gemini fallback and rejection of made-up numbers. Store upsert is idempotent. | **Every PR** touching `pipeline/` or `schema/` (`test.yml`), and locally with `pytest` |
 | **Provider client tests** | One recorded response per endpoint in `tests/fixtures/`, replayed with `responses`. Covers parsing, CoinGecko's 401 range error, Kraken's `error` array, 429 backoff. | **Every PR**, part of the unit suite |
 | **Offline end-to-end** (`@pytest.mark.e2e`) | `run --job daily --offline tests/fixtures` runs every stage on recorded data into a temp folder. Checks every `api/v1` file exists and passes the schema. | **Manual only**: `pytest -m e2e` locally, or the `manual-checks.yml` workflow's Run button |
 | **Live smoke test** (`@pytest.mark.live`) | Calls the real CoinGecko, Kraken and GNews APIs for 2 coins and checks the response shapes still match. A few calls per run. | **Manual only**: `pytest -m live` locally (keys from `.env`), or `manual-checks.yml` (keys from Actions secrets) |
@@ -534,7 +534,7 @@ your OK.
 - Tests: client fixture tests, mapping, store idempotency.
 - Done when `run --backfill` fills the store locally and `pytest` passes.
 
-**Phase 3: Transform, score and model**
+**Phase 3: Transform, score and model** ✅ done
 - Port stage 2–3 from `fins3645_project` with the fixes: per-symbol rolling windows,
   next-day target, walk-forward split, title + description text.
 - Sentiment with VADER + lexicon + the local distilroberta model.
