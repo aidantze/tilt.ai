@@ -2,7 +2,7 @@ import React from 'react';
 import { Zap, Activity, Shield } from 'lucide-react';
 
 const Feature = ({ icon, title, children }) => (
-    <div className="bg-white p-6 rounded-lg shadow-md">
+    <div className="bg-surface p-6 rounded-lg shadow-md">
         <div className="flex items-center justify-center w-12 h-12 mb-4 rounded-full bg-accent-cyan/10 text-accent-cyan">
             { icon }
         </div>
@@ -30,14 +30,14 @@ const LandingPage = () => {
                         TILT.ai blends advanced market analytics with real-time news sentiment to provide data-driven portfolio strategies. Cut through the noise and invest smarter.
                     </p>
                     <div className="mt-8">
-                        <a href="/login" className="bg-accent-cyan text-white font-bold py-3 px-8 rounded-lg text-lg hover:opacity-90 transition-opacity">
+                        <a href="/login" className="bg-accent-cyan text-on-accent font-bold py-3 px-8 rounded-lg text-lg hover:opacity-90 transition-opacity">
                             Get Started
                         </a>
                     </div>
                 </div>
             </div>
 
-            <div className="bg-white py-20">
+            <div className="bg-surface py-20">
                 <div className="container mx-auto px-6">
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                         <Feature icon={ <Zap size={ 24 } /> } title="Real-Time Sentiment Analysis">

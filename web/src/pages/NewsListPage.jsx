@@ -19,17 +19,17 @@ const NewsListPage = () => {
             <div className="flex flex-col md:flex-row justify-between md:items-center mb-6 gap-4">
                 <h1 className="text-3xl font-bold text-dark-text">Crypto News Feed</h1>
                 <div className="relative">
-                    <Search size={ 18 } className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-                    <input type="text" placeholder="Search articles..." className="w-full md:w-72 p-2 pl-10 border rounded-md bg-white" />
+                    <Search size={ 18 } className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
+                    <input type="text" placeholder="Search articles..." className="w-full md:w-72 p-2 pl-10 border rounded-md bg-surface" />
                 </div>
             </div>
 
             <div className="space-y-6">
                 { placeholderNews.map(article => (
-                    <Link to={ `/news/${ article.id }` } key={ article.id } className="block bg-white p-6 rounded-lg shadow hover:shadow-md transition-shadow">
+                    <Link to={ `/news/${ article.id }` } key={ article.id } className="block bg-surface p-6 rounded-lg shadow hover:shadow-md transition-shadow">
                         <h2 className="text-xl font-bold text-dark-text">{ article.title }</h2>
                         <p className="text-dark-text/70 mt-2">{ article.snippet }</p>
-                        <div className="flex items-center justify-between mt-4 text-sm text-gray-500">
+                        <div className="flex items-center justify-between mt-4 text-sm text-muted">
                             <span>{ article.date } · { article.source }</span>
                             <span className={ `font-bold ${ article.sentiment === 'Positive' ? 'text-sentiment-positive' :
                                 article.sentiment === 'Negative' ? 'text-sentiment-negative' : 'text-sentiment-neutral'

@@ -21,14 +21,14 @@ const NewsArticlePage = () => {
                     <ArrowLeft size={ 20 } />
                     <span>Back to News</span>
                 </Link>
-                <button className="flex items-center space-x-2 bg-gray-200 hover:bg-gray-300 text-dark-text py-2 px-4 rounded-md">
+                <button className="flex items-center space-x-2 bg-surface-2 hover:bg-surface-2 text-dark-text py-2 px-4 rounded-md">
                     <Download size={ 16 } />
                     <span>Download</span>
                 </button>
             </div>
-            <div className="bg-white p-8 rounded-lg shadow">
+            <div className="bg-surface p-8 rounded-lg shadow">
                 <h1 className="text-4xl font-extrabold text-dark-text">{ article.title }</h1>
-                <div className="my-4 text-sm text-gray-500">
+                <div className="my-4 text-sm text-muted">
                     <span>{ article.date }</span> ·
                     <span> { article.source }</span> ·
                     <span className={ `ml-2 font-bold ${ article.sentiment === 'Positive' ? 'text-sentiment-positive' :
@@ -46,9 +46,9 @@ const NewsArticlePage = () => {
                 <h3 className="text-2xl font-bold text-dark-text mb-4">Recommended Articles</h3>
                 {/* Placeholder recommended articles */ }
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    <div className="bg-white p-4 rounded-lg shadow">Fake recommended article 1</div>
-                    <div className="bg-white p-4 rounded-lg shadow">Fake recommended article 2</div>
-                    <div className="bg-white p-4 rounded-lg shadow">Fake recommended article 3</div>
+                    <div className="bg-surface p-4 rounded-lg shadow">Fake recommended article 1</div>
+                    <div className="bg-surface p-4 rounded-lg shadow">Fake recommended article 2</div>
+                    <div className="bg-surface p-4 rounded-lg shadow">Fake recommended article 3</div>
                 </div>
             </div>
         </div>

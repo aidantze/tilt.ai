@@ -229,6 +229,8 @@ source fails, the site keeps serving the last good snapshot.
 
 ### 3.4 Frontend stack
 
+The page-by-page build plan (PRs 6–9) lives in [FRONTEND_PLAN.md](FRONTEND_PLAN.md).
+
 | Need | Choice | Why |
 |---|---|---|
 | Build tool | **Vite** (replace CRA) | CRA is deprecated. Vite builds much faster (fewer Netlify credits per deploy) and needs no ejecting. |

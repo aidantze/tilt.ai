@@ -1,21 +1,38 @@
 /** @type {import('tailwindcss').Config} */
+const token = (name) => `rgb(var(--c-${name}) / <alpha-value>)`;
+
 export default {
-    content: [
-        "./index.html",
-        "./src/**/*.{js,ts,jsx,tsx}",
-    ],
+    darkMode: 'class',
+    content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
     theme: {
         extend: {
             colors: {
-                'brand-blue': '#1A2B43',
-                'accent-cyan': '#00C8FF',
-                'background-grey': '#F5F7FA',
-                'dark-text': '#2C3E50',
-                'sentiment-positive': '#27AE60',
-                'sentiment-negative': '#C0392B',
-                'sentiment-neutral': '#F1C40F',
-            }
+                canvas: token('canvas'),
+                surface: token('surface'),
+                'surface-2': token('surface-2'),
+                line: token('line'),
+                fg: token('fg'),
+                muted: token('muted'),
+                brand: token('brand'),
+                'brand-2': token('brand-2'),
+                accent: token('accent'),
+                'on-accent': token('on-accent'),
+                'accent-fg': token('accent-fg'),
+                positive: token('positive'),
+                negative: token('negative'),
+                neutral: token('neutral'),
+                'neutral-fill': token('neutral-fill'),
+                // Original names, now theme-aware, so existing pages follow light/dark
+                'brand-blue': token('brand'),
+                'accent-cyan': token('accent'),
+                'background-grey': token('canvas'),
+                'dark-text': token('fg'),
+                'sentiment-positive': token('positive'),
+                'sentiment-negative': token('negative'),
+                'sentiment-neutral': token('neutral'),
+            },
+            borderColor: { DEFAULT: token('line') },
         },
     },
     plugins: [],
-}
+};

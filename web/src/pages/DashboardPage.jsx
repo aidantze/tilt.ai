@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { ChartCard, TableCard, PageHeader, ImageModal } from './SharedComponents';
 import NewsListPreview from '../components/NewsListPreview'; // Import the new component
 import { MessageSquare } from 'lucide-react';
+import MarketStrip from '../components/MarketStrip';
+import { useAuth } from '../app/auth';
 
 const dashboardImages = [
     { title: "Average sentiment bar graph for all coins VS market", url: "https://res.cloudinary.com/dg6nuqapw/image/upload/v1754445485/mean_sentiment_all_vs_market_giulql.png" },
@@ -33,7 +35,7 @@ const marketNewsData = [
 const OnboardingModal = ({ onClose }) => {
     return (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-            <div className="bg-white p-8 rounded-lg shadow-xl max-w-lg w-full">
+            <div className="bg-surface p-8 rounded-lg shadow-xl max-w-lg w-full">
                 <h2 className="text-2xl font-bold mb-4">Welcome to TILT.ai!</h2>
                 <p className="mb-6">Let's personalize your experience.</p>
                 <div className="space-y-4">
@@ -44,7 +46,7 @@ const OnboardingModal = ({ onClose }) => {
                         <label htmlFor="terms">I accept the terms and conditions.</label>
                     </div>
                 </div>
-                <button onClick={ onClose } className="mt-6 w-full bg-accent-cyan text-white font-bold py-2 rounded-lg">
+                <button onClick={ onClose } className="mt-6 w-full bg-accent-cyan text-on-accent font-bold py-2 rounded-lg">
                     Get Started
                 </button>
             </div>
@@ -53,7 +55,10 @@ const OnboardingModal = ({ onClose }) => {
 }
 
 const DashboardPage = () => {
-    const [showModal, setShowModal] = useState(true);
+    const { isLoggedIn } = useAuth();
+    // Onboarding shows once per session, for logged-in users only (placeholder content)
+    const [showModal, setShowModal] = useState(() => isLoggedIn && sessionStorage.getItem('tilt-onboarded') !== '1');
+    const closeOnboarding = () => { sessionStorage.setItem('tilt-onboarded', '1'); setShowModal(false); };
     const [selectedImage, setSelectedImage] = useState(null);
 
     const openImageModal = (imageUrl, title) => {
@@ -66,7 +71,7 @@ const DashboardPage = () => {
 
     return (
         <>
-            { showModal && <OnboardingModal onClose={ () => setShowModal(false) } /> }
+            { showModal && <OnboardingModal onClose={ closeOnboarding } /> }
 
             { selectedImage && (
                 <ImageModal
@@ -78,6 +83,8 @@ const DashboardPage = () => {
 
             <div className="container mx-auto px-6 py-8">
                 <PageHeader title="Dashboard Overview" />
+                <div className="mb-8"><MarketStrip /></div>
+                <h2 className="text-lg font-semibold mb-3">Research charts <span className="text-sm font-normal text-muted">(older static snapshots, rebuilt from live data in a later update)</span></h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                     { dashboardTables.map(table => <TableCard key={ table.title } title={ table.title } url={ table.url } />) }
                     { dashboardImages.map(img => (
@@ -93,9 +100,11 @@ const DashboardPage = () => {
 
                 <NewsListPreview title="Latest Market News" articles={ marketNewsData } />
 
-                <button className="fixed bottom-8 right-8 w-14 h-14 bg-accent-cyan rounded-full text-white flex items-center justify-center shadow-lg">
-                    <MessageSquare size={ 28 } />
-                </button>
+                { isLoggedIn && (
+                    <button type="button" aria-label="Chat assistant (coming soon)" className="fixed bottom-8 right-8 w-14 h-14 bg-accent-cyan rounded-full text-on-accent flex items-center justify-center shadow-lg">
+                        <MessageSquare size={ 28 } aria-hidden="true" />
+                    </button>
+                ) }
             </div>
         </>
     );

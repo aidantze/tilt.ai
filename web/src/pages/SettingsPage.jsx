@@ -9,13 +9,13 @@ const SettingsPage = () => {
             <div className="flex flex-col md:flex-row gap-8">
                 <aside className="md:w-1/4">
                     <nav className="space-y-1">
-                        <button onClick={ () => setActiveSection('profile') } className={ `w-full text-left p-2 rounded ${ activeSection === 'profile' ? 'bg-accent-cyan/10 text-accent-cyan' : 'hover:bg-gray-100' }` }>Profile</button>
-                        <button onClick={ () => setActiveSection('accessibility') } className={ `w-full text-left p-2 rounded ${ activeSection === 'accessibility' ? 'bg-accent-cyan/10 text-accent-cyan' : 'hover:bg-gray-100' }` }>Accessibility</button>
-                        <button onClick={ () => setActiveSection('notifications') } className={ `w-full text-left p-2 rounded ${ activeSection === 'notifications' ? 'bg-accent-cyan/10 text-accent-cyan' : 'hover:bg-gray-100' }` }>Notifications</button>
-                        <button onClick={ () => setActiveSection('api') } className={ `w-full text-left p-2 rounded ${ activeSection === 'api' ? 'bg-accent-cyan/10 text-accent-cyan' : 'hover:bg-gray-100' }` }>API Key</button>
+                        <button onClick={ () => setActiveSection('profile') } className={ `w-full text-left p-2 rounded ${ activeSection === 'profile' ? 'bg-accent-cyan/10 text-accent-cyan' : 'hover:bg-surface-2' }` }>Profile</button>
+                        <button onClick={ () => setActiveSection('accessibility') } className={ `w-full text-left p-2 rounded ${ activeSection === 'accessibility' ? 'bg-accent-cyan/10 text-accent-cyan' : 'hover:bg-surface-2' }` }>Accessibility</button>
+                        <button onClick={ () => setActiveSection('notifications') } className={ `w-full text-left p-2 rounded ${ activeSection === 'notifications' ? 'bg-accent-cyan/10 text-accent-cyan' : 'hover:bg-surface-2' }` }>Notifications</button>
+                        <button onClick={ () => setActiveSection('api') } className={ `w-full text-left p-2 rounded ${ activeSection === 'api' ? 'bg-accent-cyan/10 text-accent-cyan' : 'hover:bg-surface-2' }` }>API Key</button>
                     </nav>
                 </aside>
-                <section className="flex-1 bg-white p-8 rounded-lg shadow">
+                <section className="flex-1 bg-surface p-8 rounded-lg shadow">
                     { activeSection === 'profile' && <div>
                         <h2 className="text-2xl font-bold mb-6">Profile</h2>
                         {/* Placeholder Content */ }
@@ -36,7 +36,7 @@ const SettingsPage = () => {
                     </div> }
                     { activeSection === 'api' && <div>
                         <h2 className="text-2xl font-bold mb-6">API Key</h2>
-                        <button className="bg-gray-200 p-2 rounded">Copy API Key (Placeholder)</button>
+                        <button className="bg-surface-2 p-2 rounded">Copy API Key (Placeholder)</button>
                     </div> }
                 </section>
             </div>
