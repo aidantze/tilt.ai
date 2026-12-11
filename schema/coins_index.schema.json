@@ -1,0 +1,159 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tilt.ai/schema/v1/coins_index.schema.json",
+  "title": "coins/index.json: one row per tracked coin",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^1\\.\\d+\\.\\d+$"
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "coins": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "pattern": "^[A-Z0-9]{1,15}$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "rank": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "image_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "close": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "return_1d": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "return_7d": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "volatility_14": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "sentiment": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": -1,
+            "maximum": 1
+          },
+          "sentiment_label": {
+            "enum": [
+              "Extreme Fear",
+              "Fear",
+              "Neutral",
+              "Greed",
+              "Extreme Greed"
+            ]
+          },
+          "articles_7d": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "signals": {
+            "type": "object",
+            "properties": {
+              "OLS": {
+                "enum": [
+                  0,
+                  1,
+                  null
+                ]
+              },
+              "RIDGE": {
+                "enum": [
+                  0,
+                  1,
+                  null
+                ]
+              },
+              "GBR": {
+                "enum": [
+                  0,
+                  1,
+                  null
+                ]
+              }
+            },
+            "required": [
+              "OLS",
+              "RIDGE",
+              "GBR"
+            ],
+            "additionalProperties": false
+          },
+          "sparkline_7d": {
+            "type": "array",
+            "items": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "maxItems": 8
+          },
+          "price_source": {
+            "enum": [
+              "kraken",
+              "coingecko"
+            ]
+          }
+        },
+        "required": [
+          "symbol",
+          "name",
+          "rank",
+          "image_url",
+          "close",
+          "return_1d",
+          "return_7d",
+          "volatility_14",
+          "sentiment",
+          "sentiment_label",
+          "articles_7d",
+          "signals",
+          "sparkline_7d",
+          "price_source"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "schema_version",
+    "as_of",
+    "coins"
+  ],
+  "additionalProperties": false
+}

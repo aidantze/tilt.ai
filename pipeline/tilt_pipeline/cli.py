@@ -3,6 +3,7 @@
     python -m tilt_pipeline backfill [--days 365] [--news-days 30] [--skip-news]
     python -m tilt_pipeline ingest --job hourly|daily
     python -m tilt_pipeline process [--skip-model] [--no-hf] [--rescore]
+    python -m tilt_pipeline export [--out DIR]
     python -m tilt_pipeline check-keys
 """
 from __future__ import annotations
@@ -13,10 +14,11 @@ import logging
 import sys
 import time
 from datetime import datetime, timezone
+from pathlib import Path
 
 import requests
 
-from . import ingest, process
+from . import checks, export, ingest, process
 from .config import Settings, load_settings
 from .sources import CoinGeckoClient, GNewsClient, KrakenClient, SourceError
 from .store import Store
@@ -49,6 +51,21 @@ def _finish_run(store: Store, clients: ingest.Clients, job: str, started: float,
     return 0
 
 
+def publish(store: Store, settings: Settings, job: str, step_warnings: list[str]) -> int:
+    """Run data checks, then export api/v1. A failed check leaves the old files in place."""
+    result = checks.check_store(store)
+    for w in result.warnings:
+        log.warning("check: %s", w)
+    if not result.ok:
+        for e in result.errors:
+            log.error("check failed: %s", e)
+        return 1
+    meta = export.export(store, settings.out_dir, job=job,
+                         warnings=step_warnings + result.warnings)
+    log.info("exported %d files to %s", len(meta["files"]) + 1, settings.out_dir / export.API_PATH)
+    return 0
+
+
 def cmd_backfill(args, settings: Settings) -> int:
     store, clients, started = Store(settings.store_dir), make_clients(settings), time.monotonic()
     universe = ingest.refresh_universe(store, clients, settings.top_n)
@@ -72,7 +89,16 @@ def cmd_ingest(args, settings: Settings) -> int:
     results.append(process.score_news(store, settings.hf_token))
     if args.job == "daily":
         results.append(process.run_model(store))
-    return _finish_run(store, clients, args.job, started, results)
+    _finish_run(store, clients, args.job, started, results)
+    warnings = [w for r in results for w in r.warnings]
+    return publish(store, settings, args.job, warnings)
+
+
+def cmd_export(args, settings: Settings) -> int:
+    if args.out:
+        from dataclasses import replace
+        settings = replace(settings, out_dir=args.out.resolve())
+    return publish(Store(settings.store_dir), settings, "manual", [])
 
 
 def cmd_process(args, settings: Settings) -> int:
@@ -159,6 +185,10 @@ def build_parser() -> argparse.ArgumentParser:
     pr.add_argument("--rescore", action="store_true", help="rescore every article")
     pr.set_defaults(func=cmd_process)
 
+    e = sub.add_parser("export", help="check the store and write api/v1 JSON")
+    e.add_argument("--out", type=Path, help="output folder (default data/site)")
+    e.set_defaults(func=cmd_export)
+
     k = sub.add_parser("check-keys", help="check which API keys are set and accepted")
     k.set_defaults(func=cmd_check_keys)
     return p
@@ -174,7 +204,7 @@ def main(argv: list[str] | None = None) -> int:
     logging.getLogger("urllib3").setLevel(logging.WARNING)
     try:
         return args.func(args, load_settings())
-    except (SourceError, RuntimeError) as exc:
+    except (SourceError, RuntimeError, export.ExportError) as exc:
         log.error("%s", exc)
         return 1
 

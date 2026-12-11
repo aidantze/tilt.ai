@@ -16,6 +16,7 @@ dependencies = [
     "vaderSentiment>=3.3",
     "transformers>=4.44",
     "torch>=2.2",
+    "jsonschema>=4.21",
 ]
 
 [project.optional-dependencies]

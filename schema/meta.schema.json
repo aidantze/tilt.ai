@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tilt.ai/schema/v1/meta.schema.json",
+  "title": "meta.json: polled by the frontend to detect new data",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^1\\.\\d+\\.\\d+$"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "job": {
+      "enum": [
+        "hourly",
+        "daily",
+        "manual"
+      ]
+    },
+    "next_run_estimate": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "pipeline_commit": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "data_window": {
+      "type": "object",
+      "properties": {
+        "ohlcv_from": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "ohlcv_to": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "news_from": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        }
+      },
+      "required": [
+        "ohlcv_from",
+        "ohlcv_to",
+        "news_from"
+      ],
+      "additionalProperties": false
+    },
+    "files": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "etag": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{16}$"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          }
+        },
+        "required": [
+          "etag",
+          "updated_at"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "status": {
+      "type": "object",
+      "properties": {
+        "ok": {
+          "type": "boolean"
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "ok",
+        "warnings"
+      ],
+      "additionalProperties": false
+    },
+    "attribution": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "schema_version",
+    "generated_at",
+    "job",
+    "next_run_estimate",
+    "pipeline_commit",
+    "data_window",
+    "files",
+    "status",
+    "attribution"
+  ],
+  "additionalProperties": false
+}

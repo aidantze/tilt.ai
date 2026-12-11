@@ -1,0 +1,61 @@
+# Manual checks: run only when someone presses "Run workflow" in the Actions tab.
+# There is deliberately no `schedule` or `push` trigger.
+name: Manual checks
+
+on:
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: "Which checks to run"
+        type: choice
+        options: [e2e, live, both]
+        default: e2e
+
+permissions:
+  contents: read
+
+concurrency:
+  group: manual-checks
+  cancel-in-progress: false
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: pipeline
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pipeline/pyproject.toml
+
+      - name: Install (CPU-only torch)
+        run: |
+          python -m pip install --upgrade pip
+          pip install --extra-index-url https://download.pytorch.org/whl/cpu -e ".[dev]"
+
+      - name: Cache Hugging Face model
+        if: inputs.suite != 'live'
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-distilroberta-financial-v1
+
+      - name: Unit tests
+        run: pytest -q
+
+      - name: Offline end-to-end + real sentiment model
+        if: inputs.suite != 'live'
+        run: pytest -q -m "e2e or slow"
+
+      - name: Live smoke test (real APIs, a few calls)
+        if: inputs.suite != 'e2e'
+        env:
+          COINGECKO_DEMO_API_KEY: ${{ secrets.COINGECKO_DEMO_API_KEY }}
+          GNEWS_API_KEY: ${{ secrets.GNEWS_API_KEY }}
+        run: pytest -q -m live

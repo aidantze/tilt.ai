@@ -19,9 +19,10 @@ class Settings:
     gemini_api_key: str
     store_dir: Path
     top_n: int
+    out_dir: Path = PIPELINE_DIR / "data" / "site"
 
     def __repr__(self) -> str:  # never print secrets
-        return f"Settings(store_dir={self.store_dir!s}, top_n={self.top_n})"
+        return f"Settings(store_dir={self.store_dir!s}, out_dir={self.out_dir!s}, top_n={self.top_n})"
 
 
 def load_settings(env_file: Path | None = DEFAULT_ENV_FILE) -> Settings:
@@ -33,6 +34,10 @@ def load_settings(env_file: Path | None = DEFAULT_ENV_FILE) -> Settings:
     if not store_dir.is_absolute():
         store_dir = PIPELINE_DIR / store_dir
 
+    out_dir = Path(os.getenv("TILT_OUT_DIR", "data/site"))
+    if not out_dir.is_absolute():
+        out_dir = PIPELINE_DIR / out_dir
+
     return Settings(
         coingecko_api_key=os.getenv("COINGECKO_DEMO_API_KEY", "").strip(),
         gnews_api_key=os.getenv("GNEWS_API_KEY", "").strip(),
@@ -40,4 +45,5 @@ def load_settings(env_file: Path | None = DEFAULT_ENV_FILE) -> Settings:
         gemini_api_key=os.getenv("GEMINI_API_KEY", "").strip(),
         store_dir=store_dir,
         top_n=int(os.getenv("TILT_TOP_N", "50")),
+        out_dir=out_dir,
     )

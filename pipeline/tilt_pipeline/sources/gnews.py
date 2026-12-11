@@ -40,7 +40,7 @@ def iso_z(dt: datetime) -> str:
 class GNewsClient:
     def __init__(self, api_key: str, http: HttpClient | None = None):
         self.http = http or HttpClient(
-            "gnews", BASE_URL, params={"apikey": api_key}, min_interval=1.1
+            "gnews", BASE_URL, params={"apikey": api_key}, min_interval=1.5
         )
 
     def search(
