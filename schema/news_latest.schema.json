@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tilt.ai/schema/v1/news_latest.schema.json",
+  "title": "news/latest.json: newest articles with sentiment",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^1\\.\\d+\\.\\d+$"
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "articles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "snippet": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^https?://"
+          },
+          "source": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "provider": {
+            "const": "gnews"
+          },
+          "image_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "published_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "Z$"
+          },
+          "symbols": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          },
+          "is_macro": {
+            "type": "boolean"
+          },
+          "sentiment": {
+            "type": "object",
+            "properties": {
+              "compound": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": -1,
+                "maximum": 1
+              },
+              "pos": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "neg": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "neu": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "label": {
+                "enum": [
+                  "Extreme Fear",
+                  "Fear",
+                  "Neutral",
+                  "Greed",
+                  "Extreme Greed"
+                ]
+              }
+            },
+            "required": [
+              "compound",
+              "pos",
+              "neg",
+              "neu",
+              "label"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "snippet",
+          "url",
+          "source",
+          "provider",
+          "image_url",
+          "published_at",
+          "symbols",
+          "is_macro",
+          "sentiment"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 200
+    }
+  },
+  "required": [
+    "schema_version",
+    "as_of",
+    "articles"
+  ],
+  "additionalProperties": false
+}

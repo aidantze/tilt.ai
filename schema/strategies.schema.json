@@ -1,0 +1,442 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tilt.ai/schema/v1/strategies.schema.json",
+  "title": "strategies.json: walk-forward backtest results (daily)",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^1\\.\\d+\\.\\d+$"
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "target": {
+      "const": "next_day_return"
+    },
+    "train_window": {
+      "type": "object",
+      "properties": {
+        "from": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "to": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        }
+      },
+      "required": [
+        "from",
+        "to"
+      ],
+      "additionalProperties": false
+    },
+    "test_window": {
+      "type": "object",
+      "properties": {
+        "from": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "to": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        }
+      },
+      "required": [
+        "from",
+        "to"
+      ],
+      "additionalProperties": false
+    },
+    "signal_date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "cost_bps": {
+      "type": "number"
+    },
+    "features": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "strategies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "enum": [
+              "EW",
+              "OLS",
+              "RIDGE",
+              "GBR"
+            ]
+          },
+          "label": {
+            "type": "string"
+          },
+          "metrics": {
+            "type": "object",
+            "properties": {
+              "total_return": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "ann_return": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "ann_vol": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "sharpe": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "sortino": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "max_drawdown": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "hit_rate": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "days": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "total_return",
+              "ann_return",
+              "ann_vol",
+              "sharpe",
+              "sortino",
+              "max_drawdown",
+              "hit_rate",
+              "days"
+            ],
+            "additionalProperties": false
+          },
+          "model_fit": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "test_rmse": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "test_r2": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "direction_accuracy": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "test_rmse",
+                  "test_r2",
+                  "direction_accuracy"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "metrics",
+          "model_fit"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "equity_curves": {
+      "type": "object",
+      "properties": {
+        "date": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          }
+        },
+        "EW": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "OLS": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "RIDGE": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "GBR": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        }
+      },
+      "required": [
+        "date",
+        "EW",
+        "OLS",
+        "RIDGE",
+        "GBR"
+      ],
+      "additionalProperties": false
+    },
+    "rolling": {
+      "type": "object",
+      "properties": {
+        "date": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          }
+        },
+        "sharpe_30d": {
+          "type": "object",
+          "properties": {
+            "EW": {
+              "type": "array",
+              "items": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "OLS": {
+              "type": "array",
+              "items": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "RIDGE": {
+              "type": "array",
+              "items": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "GBR": {
+              "type": "array",
+              "items": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            }
+          },
+          "required": [
+            "EW",
+            "OLS",
+            "RIDGE",
+            "GBR"
+          ],
+          "additionalProperties": false
+        },
+        "vol_30d": {
+          "type": "object",
+          "properties": {
+            "EW": {
+              "type": "array",
+              "items": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "OLS": {
+              "type": "array",
+              "items": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "RIDGE": {
+              "type": "array",
+              "items": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "GBR": {
+              "type": "array",
+              "items": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            }
+          },
+          "required": [
+            "EW",
+            "OLS",
+            "RIDGE",
+            "GBR"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "date",
+        "sharpe_30d",
+        "vol_30d"
+      ],
+      "additionalProperties": false
+    },
+    "correlation": {
+      "type": "object",
+      "properties": {
+        "labels": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "EW",
+              "OLS",
+              "RIDGE",
+              "GBR"
+            ]
+          }
+        },
+        "matrix": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        }
+      },
+      "required": [
+        "labels",
+        "matrix"
+      ],
+      "additionalProperties": false
+    },
+    "current_signals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "strategy": {
+            "enum": [
+              "OLS",
+              "RIDGE",
+              "GBR"
+            ]
+          },
+          "symbol": {
+            "type": "string",
+            "pattern": "^[A-Z0-9]{1,15}$"
+          }
+        },
+        "required": [
+          "strategy",
+          "symbol"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "disclaimer": {
+      "type": "string",
+      "minLength": 10
+    }
+  },
+  "required": [
+    "schema_version",
+    "as_of",
+    "target",
+    "train_window",
+    "test_window",
+    "signal_date",
+    "cost_bps",
+    "features",
+    "strategies",
+    "equity_curves",
+    "rolling",
+    "correlation",
+    "current_signals",
+    "disclaimer"
+  ],
+  "additionalProperties": false
+}

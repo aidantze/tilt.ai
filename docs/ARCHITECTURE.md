@@ -299,6 +299,10 @@ All files carry `schema_version`. Time series are **columnar** (parallel arrays)
 about 3x smaller than arrays of objects and maps straight onto chart series. Dates are
 ISO-8601 UTC. Numbers are rounded at export (prices to 8 significant figures, ratios to 4 dp).
 
+The JSON Schemas in `schema/` are the source of truth; the examples below are abbreviated
+(the schemas also carry `attribution` in meta, `price_source`/`articles_7d` per coin,
+`actual` next to each coin's predictions, and `cost_bps`/`features` in strategies).
+
 ```
 api/v1/
 ├── meta.json
@@ -338,9 +342,10 @@ api/v1/
     "series": { "date": ["2026-10-20", "2026-10-21"], "market": [0.15, 0.18], "all_coins": [0.11, 0.17] }
   },
   "breadth": { "up_24h": 31, "down_24h": 19, "total": 50 },
-  "top_movers": [
+  "top_gainers": [
     { "symbol": "SOL", "name": "Solana", "close": 182.4, "return_1d": 0.071, "sentiment": 0.38 }
-  ]
+  ],
+  "top_losers": [ "…same shape…" ]
 }
 ```
 Fear/greed labels: compound ≤ −0.5 Extreme Fear, ≤ −0.05 Fear, < 0.05 Neutral, < 0.5 Greed, else Extreme Greed.
@@ -491,7 +496,7 @@ Each provider sits behind its own client in `sources/`. Swapping a provider chan
 |---|---|---|
 | **Unit tests** (pytest, no network) | Per-symbol rolling windows (no cross-coin bleed), returns/drawdown vs hand-computed values. **No leakage:** next-day target, train dates < test dates, editing future rows can't change past predictions. Sharpe/Sortino/MDD on known series. Intraday → daily candle aggregation on UTC boundaries. Kraken symbol aliases (XBT→BTC, XDG→DOGE) and the stablecoin filter. News dedupe, coin tagging, fetch cursor. Lexicon overrides and VADER + HF averaging (HF model faked). Gemini fallback and rejection of made-up numbers. Store upsert is idempotent. | **Every PR** touching `pipeline/` or `schema/` (`test.yml`), and locally with `pytest` |
 | **Provider client tests** | One recorded response per endpoint in `tests/fixtures/`, replayed with `responses`. Covers parsing, CoinGecko's 401 range error, Kraken's `error` array, 429 backoff. | **Every PR**, part of the unit suite |
-| **Offline end-to-end** (`@pytest.mark.e2e`) | `run --job daily --offline tests/fixtures` runs every stage on recorded data into a temp folder. Checks every `api/v1` file exists and passes the schema. | **Manual only**: `pytest -m e2e` locally, or the `manual-checks.yml` workflow's Run button |
+| **Offline end-to-end** (`@pytest.mark.e2e`) | Recorded prices for 6 coins plus recorded CoinGecko/GNews responses run through snapshot, news, scoring, model, checks and export in a temp folder. Checks every `api/v1` file exists and passes the schema. | **Manual only**: `pytest -m e2e` locally, or the `manual-checks.yml` workflow's Run button |
 | **Live smoke test** (`@pytest.mark.live`) | Calls the real CoinGecko, Kraken and GNews APIs for 2 coins and checks the response shapes still match. A few calls per run. | **Manual only**: `pytest -m live` locally (keys from `.env`), or `manual-checks.yml` (keys from Actions secrets) |
 | **Slow model test** (`@pytest.mark.slow`) | Loads the real distilroberta model and scores 3 headlines. | **Manual only**, with the e2e run |
 | **Runtime data checks** (`checks.py`) | Prices > 0, high ≥ low, one row per coin per date, no gap over a few days, sentiment in [−1, 1]. | **Every pipeline run**. A failure blocks publishing. |
@@ -541,7 +546,7 @@ your OK.
 - Metrics and strategies.
 - Tests: features, no-leakage, metrics, candle aggregation, sentiment.
 
-**Phase 4: Export and contracts**
+**Phase 4: Export and contracts** ✅ done
 - `schema/` JSON Schemas, `export.py` writing `api/v1`, `checks.py`.
 - The offline end-to-end test and `manual-checks.yml` (manual trigger only).
 - Done when a manual e2e run produces valid files from fixtures.

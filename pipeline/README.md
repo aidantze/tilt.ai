@@ -38,6 +38,9 @@ Check your keys (prints only set/missing and ok/failed, never the values; uses 1
 .venv/bin/python -m tilt_pipeline ingest --job hourly
 .venv/bin/python -m tilt_pipeline ingest --job daily
 
+# Check the store and write the JSON API (also the last step of every ingest run)
+.venv/bin/python -m tilt_pipeline export            # --out DIR to write elsewhere
+
 # Rescore news and rerun the model on stored data (no API calls)
 .venv/bin/python -m tilt_pipeline process            # add --no-hf for VADER only
 ```
@@ -75,5 +78,23 @@ cursor, the latest model results and a log of recent runs.
 .venv/bin/pytest            # unit tests, no network (also what PR CI runs)
 .venv/bin/pytest -m live    # manual: real API calls for 2 coins, keys from .env
 .venv/bin/pytest -m slow    # manual: loads the real HF sentiment model
+.venv/bin/pytest -m e2e     # manual: every stage offline on recorded data -> valid api/v1
 .venv/bin/ruff check .
 ```
+
+The same manual checks can run on GitHub from **Actions → Manual checks → Run workflow**
+(choose `e2e`, `live` or `both`). That workflow has no schedule. The live option reads
+`COINGECKO_DEMO_API_KEY` and `GNEWS_API_KEY` from the repo's Actions secrets.
+
+## Output (`api/v1`)
+
+Every ingest run ends with `checks.py` (prices > 0, high ≥ low, one row per coin per day,
+fresh data, sentiment in [-1, 1]) and then `export.py`, which writes
+`data/site/api/v1/` (gitignored): `meta.json`, `market.json`, `coins/index.json`,
+`coins/{SYMBOL}.json`, `news/latest.json`, `strategies.json` and `summary.json`.
+
+- Every file is validated against `schema/*.schema.json` before anything is replaced; a
+  failed check or invalid file leaves the previous files untouched.
+- `meta.json` lists each file's etag. A file whose content didn't change keeps its old
+  `updated_at`, so the frontend only refetches what changed.
+- `summary.json` is a template built from the computed numbers until Phase 8 adds Gemini.

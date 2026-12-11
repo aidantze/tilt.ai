@@ -1,0 +1,285 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tilt.ai/schema/v1/coin.schema.json",
+  "title": "coins/{SYMBOL}.json: history, features and predictions for one coin",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^1\\.\\d+\\.\\d+$"
+    },
+    "symbol": {
+      "type": "string",
+      "pattern": "^[A-Z0-9]{1,15}$"
+    },
+    "name": {
+      "type": "string"
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "ohlcv": {
+      "type": "object",
+      "properties": {
+        "date": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          }
+        },
+        "open": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "high": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "low": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "close": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        },
+        "volume_usd": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "partial_last": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "date",
+        "open",
+        "high",
+        "low",
+        "close",
+        "volume_usd",
+        "partial_last"
+      ],
+      "additionalProperties": false
+    },
+    "features": {
+      "type": "object",
+      "properties": {
+        "date": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          }
+        },
+        "return": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "volatility_14": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "momentum_14": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "var_5": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "drawdown": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "sentiment": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        }
+      },
+      "required": [
+        "date",
+        "return",
+        "volatility_14",
+        "momentum_14",
+        "var_5",
+        "drawdown",
+        "sentiment"
+      ],
+      "additionalProperties": false
+    },
+    "predictions": {
+      "type": "object",
+      "properties": {
+        "date": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          }
+        },
+        "target": {
+          "const": "next_day_return"
+        },
+        "actual": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "OLS": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "RIDGE": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "GBR": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        }
+      },
+      "required": [
+        "date",
+        "target",
+        "actual",
+        "OLS",
+        "RIDGE",
+        "GBR"
+      ],
+      "additionalProperties": false
+    },
+    "signals_latest": {
+      "type": "object",
+      "properties": {
+        "OLS": {
+          "enum": [
+            0,
+            1,
+            null
+          ]
+        },
+        "RIDGE": {
+          "enum": [
+            0,
+            1,
+            null
+          ]
+        },
+        "GBR": {
+          "enum": [
+            0,
+            1,
+            null
+          ]
+        }
+      },
+      "required": [
+        "OLS",
+        "RIDGE",
+        "GBR"
+      ],
+      "additionalProperties": false
+    },
+    "signal_date": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "news_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "symbol",
+    "name",
+    "as_of",
+    "ohlcv",
+    "features",
+    "predictions",
+    "signals_latest",
+    "signal_date",
+    "news_ids"
+  ],
+  "additionalProperties": false
+}
