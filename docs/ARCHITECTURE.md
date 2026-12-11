@@ -202,6 +202,9 @@ runners are in the US). Binance.US (`api.binance.us`) is a possible extra candle
 if Kraken's coverage isn't enough.
 
 **What this changes:**
+- **Blocked publishers.** GNews returns stories from many outlets. Articles from publishers
+  whose terms forbid automated use or AI processing are dropped at ingest and purged from
+  the store (`BLOCKED_NEWS_DOMAINS` in `ingest.py`; currently `cointelegraph.com`).
 - **Sentiment runs on title + description.** No free source gives full article bodies (GNews
   cuts content at 250 chars), so the old `n_words > 200` filter goes. VADER and the
   distilroberta model both work well on headline-length text.

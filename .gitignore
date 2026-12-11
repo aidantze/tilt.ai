@@ -227,3 +227,6 @@ __marimo__/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# Pipeline local data store
+pipeline/data/
