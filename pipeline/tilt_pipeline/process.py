@@ -51,7 +51,13 @@ def score_news(store: Store, hf_token: str = "", use_hf: bool = True,
 
     tags = tag_articles(news, load_universe(store))
     store.write("tags", tags)
-    store.write("daily_sentiment", daily_sentiment(tags, sentiment, news))
+    daily = daily_sentiment(tags, sentiment, news)
+    # keep aggregates for days whose articles have been pruned (see ingest.prune_news)
+    old = store.read("daily_sentiment")
+    if not old.empty:
+        first = pd.to_datetime(news["published_at"], utc=True).min().tz_convert(None).normalize()
+        daily = pd.concat([old[pd.to_datetime(old["date"]) < first], daily], ignore_index=True)
+    store.write("daily_sentiment", daily)
     return result
 
 

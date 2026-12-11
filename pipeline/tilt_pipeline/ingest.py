@@ -193,11 +193,37 @@ def purge_blocked_news(store: Store) -> int:
     return len(news) - len(kept)
 
 
+NEWS_RETENTION_DAYS = 180
+# Columns from older versions that aren't kept (the article body excerpt is never used,
+# and the store is public on the data branch)
+DROPPED_NEWS_COLUMNS = ["content"]
+
+
+def prune_news(store: Store, now: datetime | None = None,
+               keep_days: int = NEWS_RETENTION_DAYS) -> StepResult:
+    """Keep full articles for `keep_days` (whole UTC days); older ones survive only as
+    daily sentiment averages, which process.score_news preserves."""
+    result = StepResult("prune_news")
+    news = store.read("news")
+    if news.empty:
+        return result
+    cutoff = pd.Timestamp(now or utcnow()).tz_convert("UTC").normalize() - pd.Timedelta(days=keep_days)
+    kept = news[news["published_at"] >= cutoff].drop(columns=DROPPED_NEWS_COLUMNS, errors="ignore")
+    if len(kept) != len(news) or len(kept.columns) != len(news.columns):
+        store.write("news", kept)
+        for table in ("sentiment", "tags"):
+            t = store.read(table)
+            if not t.empty:
+                store.write(table, t[t["article_id"].isin(kept["article_id"])])
+    result.rows_added, result.rows_total = -(len(news) - len(kept)), len(kept)
+    return result
+
+
 def _save_news(store: Store, frames: list[pd.DataFrame], result: StepResult) -> None:
     frames = [f for f in frames if not f.empty]
     if not frames:
         return
-    fetched = pd.concat(frames, ignore_index=True)
+    fetched = pd.concat(frames, ignore_index=True).drop(columns=DROPPED_NEWS_COLUMNS, errors="ignore")
     news = drop_blocked_sources(fetched)
     up = store.upsert("news", news)
     removed = purge_blocked_news(store)
