@@ -9,6 +9,8 @@ export interface WidgetConfig {
   coin?: string;
   /** News topic: 'ALL', 'MARKET' or a coin symbol. */
   topic?: string;
+  /** Strategy id to emphasise (the others are greyed out). Set by the Strategies page. */
+  highlight?: string;
 }
 
 export interface WidgetProps {

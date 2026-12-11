@@ -16,6 +16,7 @@ const NAMES = {
   'coins_index.schema.json': 'CoinsIndex',
   'coin.schema.json': 'CoinDetail',
   'news_latest.schema.json': 'NewsLatest',
+  'news_index.schema.json': 'NewsIndex',
   'strategies.schema.json': 'Strategies',
   'summary.schema.json': 'Summary',
 };

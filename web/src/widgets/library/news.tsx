@@ -10,7 +10,7 @@ import { Empty, WidgetStatus } from './shared';
 
 type Article = NewsLatest['articles'][number];
 
-export function filterByTopic(articles: Article[], topic: string): Article[] {
+export function filterByTopic<T extends Pick<Article, 'symbols' | 'is_macro'>>(articles: T[], topic: string): T[] {
   if (topic === 'ALL') return articles;
   if (topic === 'MARKET') return articles.filter((a) => a.is_macro || a.symbols.includes('MARKET'));
   return articles.filter((a) => a.symbols.includes(topic));

@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search } from 'lucide-react';
-import { useCoinsIndex, useNewsLatest } from '../api';
+import { useCoinsIndex, useNewsIndex } from '../api';
 import { buildResults, type ResultKind } from '../lib/search';
 import { STRATEGY_IDS, STRATEGY_NAMES } from '../widgets/library/shared';
 
@@ -23,13 +23,13 @@ export default function GlobalSearch({ onDark = false, onNavigate }: { onDark?: 
   const listId = useId();
   const navigate = useNavigate();
   const coins = useCoinsIndex();
-  const news = useNewsLatest();
+  const news = useNewsIndex();
 
   const results = useMemo(() => buildResults(query, {
     coins: coins.data?.coins.map((c) => ({ symbol: c.symbol, name: c.name })) ?? [],
     strategies: STRATEGY_IDS.map((id) => ({ id, label: STRATEGY_NAMES[id] })),
-    articles: news.data?.articles.map((a) => ({ id: a.id, title: a.title, source: a.source })) ?? [],
-  }), [query, coins.data, news.data]);
+    articles: news.articles?.map((a) => ({ id: a.id, title: a.title, source: a.source })) ?? [],
+  }), [query, coins.data, news.articles]);
 
   useEffect(() => { setActive(0); }, [query]);
   useEffect(() => {

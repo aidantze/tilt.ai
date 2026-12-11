@@ -11,7 +11,7 @@ import LoginPage from './pages/auth/LoginPage';
 import VerifyPage from './pages/auth/VerifyPage';
 import RegisterPage from './pages/auth/RegisterPage';
 import DashboardPage from './pages/DashboardPage';
-import CoinPricesPage from './pages/CoinPricesPage';
+import PricesPage from './pages/prices/PricesPage';
 import StrategiesPage from './pages/StrategiesPage';
 import NewsListPage from './pages/NewsListPage';
 import NewsArticlePage from './pages/NewsArticlePage';
@@ -48,7 +48,7 @@ export default function App() {
           <Route path="/news" element={<NewsListPage />} />
           <Route path="/news/:articleId" element={<NewsArticlePage />} />
           <Route path="/about" element={<AboutPage />} />
-          <Route path="/prices" element={<RequireAuth><CoinPricesPage /></RequireAuth>} />
+          <Route path="/prices" element={<RequireAuth><PricesPage /></RequireAuth>} />
           <Route path="/strategies" element={<RequireAuth><StrategiesPage /></RequireAuth>} />
           <Route path="/settings" element={<RequireAuth><SettingsPage /></RequireAuth>} />
           {/* old addresses */}

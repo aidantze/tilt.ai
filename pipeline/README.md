@@ -91,7 +91,8 @@ The same manual checks can run on GitHub from **Actions → Manual checks → Ru
 Every ingest run ends with `checks.py` (prices > 0, high ≥ low, one row per coin per day,
 fresh data, sentiment in [-1, 1]) and then `export.py`, which writes
 `data/site/api/v1/` (gitignored): `meta.json`, `market.json`, `coins/index.json`,
-`coins/{SYMBOL}.json`, `news/latest.json`, `strategies.json` and `summary.json`.
+`coins/{SYMBOL}.json`, `news/latest.json`, `news/index.json` (every stored article, for
+search and article pages), `strategies.json` and `summary.json`.
 
 - Every file is validated against `schema/*.schema.json` before anything is replaced; a
   failed check or invalid file leaves the previous files untouched.

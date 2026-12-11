@@ -22,18 +22,24 @@ function useStrategySeries(pick: (s: Strategies) => { date: string[]; values: Re
   return { data, view, isPending, isError };
 }
 
-function lineOption(view: { date: string[]; values: Record<StrategyId, (number | null)[]> } | null, fmt: (v: number) => string, c: ChartColors, extra: object = {}) {
+/** True when another strategy is highlighted, so this one is drawn greyed out. */
+const dimmed = (id: string, highlight?: string) => Boolean(highlight && highlight !== id);
+
+function lineOption(view: { date: string[]; values: Record<StrategyId, (number | null)[]> } | null, fmt: (v: number) => string, c: ChartColors, highlight?: string) {
   return {
     legend: { show: true, top: 0, right: 0, type: 'scroll' },
     tooltip: { trigger: 'axis', valueFormatter: (v: number | null) => (v == null ? '–' : fmt(v)) },
     grid: { left: 8, right: 8, top: 28, bottom: 8, containLabel: true },
     xAxis: timeAxis(view?.date ?? [], c),
     yAxis: { type: 'value', scale: true, axisLabel: { color: c.muted, formatter: fmt } },
-    series: STRATEGY_IDS.map((id) => ({
-      name: STRATEGY_NAMES[id], type: 'line', data: view?.values[id], showSymbol: false, connectNulls: true,
-      lineStyle: { width: id === 'EW' ? 2.5 : 1.6, type: id === 'EW' ? 'dashed' : 'solid' },
-    })),
-    ...extra,
+    series: STRATEGY_IDS.map((id) => {
+      const dim = dimmed(id, highlight);
+      return {
+        name: STRATEGY_NAMES[id], type: 'line', data: view?.values[id], showSymbol: false, connectNulls: true, z: dim ? 1 : 3,
+        lineStyle: { width: highlight === id ? 3 : id === 'EW' ? 2.5 : 1.6, type: id === 'EW' ? 'dashed' : 'solid', opacity: dim ? 0.45 : 1 },
+        ...(dim ? { itemStyle: { color: c.muted } } : {}),
+      };
+    }),
   };
 }
 
@@ -42,13 +48,13 @@ const pickEquity = (s: Strategies) => ({
   values: Object.fromEntries(STRATEGY_IDS.map((id) => [id, s.equity_curves[id].map((v) => (v == null ? null : v - 1))])) as Record<StrategyId, (number | null)[]>,
 });
 
-export function EquityCurves() {
+export function EquityCurves({ config }: WidgetProps) {
   const { data, view, isPending, isError } = useStrategySeries(pickEquity);
   useWidgetExport(useMemo(() => view && {
     table: seriesTable({ date: view.date, ...view.values }),
     json: { test_window: data?.test_window, total_return: Object.fromEntries(STRATEGY_IDS.map((id) => [id, view.values[id][view.values[id].length - 1]])), disclaimer: disclaimerOf(data) },
   }, [view, data]));
-  const option = useCallback((c: ChartColors) => lineOption(view, (v) => pct(v, 0), c), [view]);
+  const option = useCallback((c: ChartColors) => lineOption(view, (v) => pct(v, 0), c, config.highlight), [view, config.highlight]);
   return (
     <WidgetStatus loading={isPending} error={isError}>
       <div className="h-full flex flex-col">
@@ -62,21 +68,21 @@ export function EquityCurves() {
 const pickSharpe = (s: Strategies) => ({ date: s.rolling.date, values: s.rolling.sharpe_30d });
 const pickVol = (s: Strategies) => ({ date: s.rolling.date, values: s.rolling.vol_30d });
 
-export function RollingSharpe() {
+export function RollingSharpe({ config }: WidgetProps) {
   const { view, isPending, isError } = useStrategySeries(pickSharpe);
   useWidgetExport(useMemo(() => view && { table: seriesTable({ date: view.date, ...view.values }), json: { latest_30d_sharpe: Object.fromEntries(STRATEGY_IDS.map((id) => [id, view.values[id][view.values[id].length - 1]])) } }, [view]));
-  const option = useCallback((c: ChartColors) => lineOption(view, (v) => v.toFixed(1), c), [view]);
+  const option = useCallback((c: ChartColors) => lineOption(view, (v) => v.toFixed(1), c, config.highlight), [view, config.highlight]);
   return <WidgetStatus loading={isPending} error={isError}><FillChart option={option} label="30-day rolling Sharpe ratio for each strategy" /></WidgetStatus>;
 }
 
-export function RollingVol() {
+export function RollingVol({ config }: WidgetProps) {
   const { view, isPending, isError } = useStrategySeries(pickVol);
   useWidgetExport(useMemo(() => view && { table: seriesTable({ date: view.date, ...view.values }), json: { latest_30d_vol: Object.fromEntries(STRATEGY_IDS.map((id) => [id, view.values[id][view.values[id].length - 1]])) } }, [view]));
-  const option = useCallback((c: ChartColors) => lineOption(view, (v) => pctPlain(v, 0), c), [view]);
+  const option = useCallback((c: ChartColors) => lineOption(view, (v) => pctPlain(v, 0), c, config.highlight), [view, config.highlight]);
   return <WidgetStatus loading={isPending} error={isError}><FillChart option={option} label="30-day rolling annualised volatility for each strategy" /></WidgetStatus>;
 }
 
-export function StrategyMetrics({ expanded }: WidgetProps) {
+export function StrategyMetrics({ config, expanded }: WidgetProps) {
   const { data, isPending, isError } = useStrategies();
   useWidgetExport(useMemo(() => data && {
     table: {
@@ -108,7 +114,7 @@ export function StrategyMetrics({ expanded }: WidgetProps) {
             </thead>
             <tbody>
               {data.strategies.map((s) => (
-                <tr key={s.id} className="border-t text-right tabular-nums">
+                <tr key={s.id} className={`border-t text-right tabular-nums ${config.highlight === s.id ? 'bg-accent/10' : dimmed(s.id, config.highlight) ? 'opacity-50' : ''}`}>
                   <th scope="row" className="py-1.5 text-left font-semibold">
                     {STRATEGY_NAMES[s.id]}{s.id === best && <span className="ml-1.5 text-[10px] font-semibold uppercase text-accent-fg">Best Sharpe</span>}
                   </th>
@@ -133,7 +139,7 @@ export function StrategyMetrics({ expanded }: WidgetProps) {
 }
 
 /** Each metric scaled 0..1 across strategies (higher is better), so shapes are comparable. */
-export function StrategyRadar() {
+export function StrategyRadar({ config }: WidgetProps) {
   const { data, isPending, isError } = useStrategies();
   const axes = useMemo(() => {
     if (!data) return null;
@@ -165,13 +171,21 @@ export function StrategyRadar() {
     },
     series: [{
       type: 'radar', symbolSize: 4,
-      data: (axes?.scaled ?? []).map((s) => ({ name: STRATEGY_NAMES[s.id], value: s.values, areaStyle: { opacity: 0.08 } })),
+      data: (axes?.scaled ?? []).map((s) => {
+        const dim = dimmed(s.id, config.highlight);
+        return {
+          name: STRATEGY_NAMES[s.id], value: s.values, z: dim ? 1 : 3,
+          areaStyle: { opacity: config.highlight === s.id ? 0.25 : dim ? 0.02 : 0.08 },
+          lineStyle: { width: config.highlight === s.id ? 3 : 1.5, opacity: dim ? 0.4 : 1 },
+          ...(dim ? { itemStyle: { color: c.muted } } : {}),
+        };
+      }),
     }],
-  }), [axes]);
+  }), [axes, config.highlight]);
   return <WidgetStatus loading={isPending} error={isError}><FillChart option={option} label="Radar chart comparing strategies on return, risk and hit rate" /></WidgetStatus>;
 }
 
-export function MonthlyReturns() {
+export function MonthlyReturns({ config }: WidgetProps) {
   const { data, isPending, isError } = useStrategies();
   const grid = useMemo(() => {
     if (!data) return null;
@@ -190,7 +204,10 @@ export function MonthlyReturns() {
       tooltip: { formatter: (p: { value: [number, number, number] }) => `${STRATEGY_NAMES[STRATEGY_IDS[p.value[1]]]} · ${grid?.months[p.value[0]]}: ${pct(p.value[2])}` },
       grid: { left: 8, right: 8, top: 8, bottom: 40, containLabel: true },
       xAxis: { type: 'category', data: grid?.months, splitArea: { show: false }, axisLabel: { color: c.muted } },
-      yAxis: { type: 'category', data: STRATEGY_IDS.map((id) => id), axisLabel: { color: c.fg } },
+      yAxis: {
+        type: 'category', data: STRATEGY_IDS.map((id) => id),
+        axisLabel: { color: c.fg, formatter: (id: string) => (id === config.highlight ? `{hl|${id}}` : dimmed(id, config.highlight) ? `{dim|${id}}` : id), rich: { hl: { fontWeight: 'bold', color: c.accent }, dim: { color: c.muted } } },
+      },
       visualMap: { min: -m, max: m, calculable: false, orient: 'horizontal', left: 'center', bottom: 0, itemHeight: 80, text: ['', ''], inRange: { color: [c.negative, c.surface, c.positive] }, textStyle: { color: c.muted }, formatter: (v: number) => pct(v, 0) },
       series: [{
         type: 'heatmap', data: (grid?.rows ?? []).flatMap((r, y) => r.map((v, x) => [x, y, Number(v.toFixed(4))])),
@@ -198,11 +215,11 @@ export function MonthlyReturns() {
         itemStyle: { borderColor: c.surface, borderWidth: 2 },
       }],
     };
-  }, [grid]);
+  }, [grid, config.highlight]);
   return <WidgetStatus loading={isPending} error={isError}><FillChart option={option} label="Heatmap of monthly returns for each strategy" /></WidgetStatus>;
 }
 
-export function ReturnDistribution() {
+export function ReturnDistribution({ config }: WidgetProps) {
   const { data, isPending, isError } = useStrategies();
   const hist = useMemo(() => {
     if (!data) return null;
@@ -224,8 +241,11 @@ export function ReturnDistribution() {
     grid: { left: 8, right: 8, top: 28, bottom: 8, containLabel: true },
     xAxis: { type: 'category', data: hist?.centers.map((v) => pct(v, 1)), axisLabel: { color: c.muted, hideOverlap: true } },
     yAxis: { type: 'value', name: 'Days', minInterval: 1 },
-    series: STRATEGY_IDS.map((id, i) => ({ name: STRATEGY_NAMES[id], type: 'bar', barGap: '-100%', data: hist?.counts[i], itemStyle: { opacity: 0.55 } })),
-  }), [hist]);
+    series: STRATEGY_IDS.map((id, i) => ({
+      name: STRATEGY_NAMES[id], type: 'bar', barGap: '-100%', data: hist?.counts[i], z: dimmed(id, config.highlight) ? 1 : 3,
+      itemStyle: dimmed(id, config.highlight) ? { opacity: 0.25, color: c.muted } : { opacity: config.highlight === id ? 0.85 : 0.55 },
+    })),
+  }), [hist, config.highlight]);
   return (
     <WidgetStatus loading={isPending} error={isError}>
       {hist ? <FillChart option={option} label="Overlaid histograms of daily returns for each strategy" /> : <Empty>No returns yet.</Empty>}
@@ -256,7 +276,7 @@ export function StrategyCorrelation() {
   return <WidgetStatus loading={isPending} error={isError}><FillChart option={option} label="Correlation matrix of daily strategy returns" /></WidgetStatus>;
 }
 
-export function CurrentSignals({ expanded }: WidgetProps) {
+export function CurrentSignals({ config, expanded }: WidgetProps) {
   const { data, isPending, isError } = useStrategies();
   const rows = useMemo(() => {
     const by = new Map<string, Set<string>>();
@@ -279,13 +299,13 @@ export function CurrentSignals({ expanded }: WidgetProps) {
         <div>
           <p className="text-xs text-muted mb-1">Coins each model would hold for {data?.signal_date}. {rows.length} coins in total.</p>
           <table className="w-full text-sm">
-            <thead><tr className="text-xs text-muted"><th scope="col" className="py-1 text-left font-medium">Coin</th>{models.map((m) => <th key={m} scope="col" className="py-1 font-medium">{m}</th>)}</tr></thead>
+            <thead><tr className="text-xs text-muted"><th scope="col" className="py-1 text-left font-medium">Coin</th>{models.map((m) => <th key={m} scope="col" className={`py-1 font-medium ${config.highlight === m ? 'text-accent-fg font-bold' : ''}`}>{m}</th>)}</tr></thead>
             <tbody>
               {shown.map((r) => (
                 <tr key={r.symbol} className="border-t">
                   <th scope="row" className="py-1 text-left font-semibold">{r.symbol}</th>
                   {models.map((m) => (
-                    <td key={m} className="py-1 text-center">
+                    <td key={m} className={`py-1 text-center ${config.highlight === m ? 'bg-accent/10' : dimmed(m, config.highlight) ? 'opacity-40' : ''}`}>
                       {r.set.has(m)
                         ? <Check size={16} className="inline text-positive" aria-label="Held" />
                         : <Minus size={14} className="inline text-muted/50" aria-label="Not held" />}

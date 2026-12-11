@@ -312,6 +312,7 @@ api/v1/
 ├── coins/index.json
 ├── coins/{SYMBOL}.json
 ├── news/latest.json          # newest 200
+├── news/index.json           # every stored article (180 days), compact (added in 1.1.0)
 ├── strategies.json
 └── summary.json
 ```
@@ -417,6 +418,18 @@ Fear/greed labels: compound ≤ −0.5 Extreme Fear, ≤ −0.05 Fear, < 0.05 Ne
   ]
 }
 ```
+
+**`news/index.json`** (added in schema 1.1.0; additive, nothing else changed)
+
+Every article in the store (up to 180 days), newest first, for news search and article pages.
+Same fields as `news/latest.json` without `provider`, plus each model's compound score:
+```json
+{ "id": "53812345", "title": "…", "snippet": "…", "url": "https://…", "source": "Decrypt",
+  "image_url": null, "published_at": "2026-10-22T04:41:00Z", "symbols": ["BTC"], "is_macro": false,
+  "sentiment": { "compound": 0.42, "pos": 0.12, "neg": 0.03, "neu": 0.85,
+                 "vader": 0.61, "hf": 0.23, "label": "Greed" } }
+```
+About 0.7 KB per article (roughly 2 MB, 0.6 MB gzipped, at 180 days of news).
 
 **`strategies.json`** (daily job)
 ```json
