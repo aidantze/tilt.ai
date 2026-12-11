@@ -4,6 +4,7 @@ from __future__ import annotations
 import logging
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
+from urllib.parse import urlsplit
 
 import pandas as pd
 
@@ -20,6 +21,8 @@ COIN_QUERIES_PER_RUN = 2
 ROTATION_TOP_COINS = 10
 BACKFILL_TOP_COIN_QUERIES = 5
 AUTH_STATUSES = {400, 401, 403}  # bad/missing key or quota used up: stop, don't retry per coin
+# Publishers whose terms forbid automated use or AI processing of their content
+BLOCKED_NEWS_DOMAINS = {"cointelegraph.com"}
 
 
 @dataclass
@@ -161,15 +164,47 @@ def update_daily_candles(store: Store, clients: Clients, universe: pd.DataFrame,
 
 # --- news -------------------------------------------------------------------
 
+def _domain(url) -> str:
+    host = urlsplit(url).netloc.lower() if isinstance(url, str) else ""
+    return host.removeprefix("www.")
+
+
+def is_blocked_source(url, source_url=None) -> bool:
+    """True if the article or its publisher is on a domain in BLOCKED_NEWS_DOMAINS."""
+    for host in (_domain(url), _domain(source_url)):
+        if any(host == d or host.endswith("." + d) for d in BLOCKED_NEWS_DOMAINS):
+            return True
+    return False
+
+
+def drop_blocked_sources(news: pd.DataFrame) -> pd.DataFrame:
+    if news.empty:
+        return news
+    blocked = [is_blocked_source(u, s) for u, s in zip(news["url"], news["source_url"])]
+    return news[[not b for b in blocked]]
+
+
+def purge_blocked_news(store: Store) -> int:
+    """Remove stored articles from blocked publishers (e.g. after adding a domain)."""
+    news = store.read("news")
+    kept = drop_blocked_sources(news)
+    if len(kept) != len(news):
+        store.write("news", kept)
+    return len(news) - len(kept)
+
+
 def _save_news(store: Store, frames: list[pd.DataFrame], result: StepResult) -> None:
     frames = [f for f in frames if not f.empty]
     if not frames:
         return
-    news = pd.concat(frames, ignore_index=True)
+    fetched = pd.concat(frames, ignore_index=True)
+    news = drop_blocked_sources(fetched)
     up = store.upsert("news", news)
-    result.rows_added, result.rows_total = up.added, up.total
+    removed = purge_blocked_news(store)
+    result.rows_added, result.rows_total = up.added, up.total - removed
     state = store.read_state()
-    newest = news["published_at"].max()
+    # Advance the cursor past everything fetched, blocked articles included
+    newest = fetched["published_at"].max()
     old = pd.Timestamp(state["news_cursor"]) if state.get("news_cursor") else None
     state["news_cursor"] = (max(newest, old) if old is not None else newest).isoformat()
     store.write_state(state)

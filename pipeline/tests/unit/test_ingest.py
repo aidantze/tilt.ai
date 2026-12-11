@@ -116,3 +116,34 @@ def test_backfill_news_request_budget(tmp_path):
     assert len(gn.queries) == 33
     newest_window_end = gn.queries[0][2]
     assert newest_window_end == NOW.replace(hour=12, day=10)  # 12h free-plan delay
+
+
+def test_blocked_publishers_are_never_stored_but_cursor_moves(tmp_path):
+    store = Store(tmp_path)
+    # an old blocked article already in the store gets purged too
+    old = FakeGNews().search("x").assign(article_id="old", url="https://cointelegraph.com/news/old",
+                                         source_url="https://cointelegraph.com")
+    store.upsert("news", old)
+
+    class MixedGNews(FakeGNews):
+        def search(self, query, **kw):
+            df = super().search(query, **kw)
+            if len(self.queries) == 1:  # the market query returns a Cointelegraph story
+                df = df.assign(url="https://www.cointelegraph.com/news/story",
+                               source_url="https://cointelegraph.com",
+                               published_at=pd.Timestamp("2026-12-10T09:00:00Z"))
+            return df
+
+    ingest.fetch_news(store, clients(gn=MixedGNews()), UNIVERSE, now=NOW)
+    news = store.read("news")
+    assert not news["url"].str.contains("cointelegraph").any()
+    assert len(news) == 2
+    assert pd.Timestamp(store.read_state()["news_cursor"]) == pd.Timestamp("2026-12-10T09:00:00Z")
+
+
+def test_is_blocked_source_matches_subdomains_only_on_real_domain():
+    assert ingest.is_blocked_source("https://cointelegraph.com/a")
+    assert ingest.is_blocked_source("https://es.cointelegraph.com/a")
+    assert ingest.is_blocked_source("https://aggregator.test/a", "https://www.cointelegraph.com")
+    assert not ingest.is_blocked_source("https://notcointelegraph.com/a")
+    assert not ingest.is_blocked_source(None, None)
