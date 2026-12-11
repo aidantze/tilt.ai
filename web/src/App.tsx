@@ -7,7 +7,9 @@ import PrototypeBanner from './components/PrototypeBanner';
 import { RequireAuth } from './app/RequireAuth';
 
 import LandingPage from './pages/LandingPage';
-import LoginPage from './pages/LoginPage';
+import LoginPage from './pages/auth/LoginPage';
+import VerifyPage from './pages/auth/VerifyPage';
+import RegisterPage from './pages/auth/RegisterPage';
 import DashboardPage from './pages/DashboardPage';
 import CoinPricesPage from './pages/CoinPricesPage';
 import StrategiesPage from './pages/StrategiesPage';
@@ -40,7 +42,8 @@ export default function App() {
         <Routes>
           <Route path="/" element={<LandingPage />} />
           <Route path="/login" element={<LoginPage />} />
-          <Route path="/register" element={<LoginPage initialTab="register" />} />
+          <Route path="/login/verify" element={<VerifyPage />} />
+          <Route path="/register" element={<RegisterPage />} />
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/news" element={<NewsListPage />} />
           <Route path="/news/:articleId" element={<NewsArticlePage />} />

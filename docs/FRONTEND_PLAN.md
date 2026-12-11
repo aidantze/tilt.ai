@@ -45,6 +45,13 @@ made up). Login is fake: any email and password work, and the 2-step code is `12
 | **8 TILT-ee** | Bird button (logged in, not on Settings), non-blocking chat panel, welcome message, typing dots, no memory, "Summarise this widget", Netlify Function relay, daily Gemini summary in the pipeline. Guardrail prompts supplied by the owner. |
 | **9 Polish and accessibility** | Remove Cloudinary images and mock data, axe/Lighthouse pass (contrast, keyboard, focus traps, labels), lazy-load charts per page, README. |
 
+## Status
+
+- PR 6 merged.
+- PR 7a: login → 2-step code → Register, Home, About and Settings. Register also requires the
+  email and password confirmations to match (shown inline). Placeholder buttons show a short
+  "placeholder in this prototype" message instead of doing nothing silently.
+
 ## Behaviour notes
 
 - Logged-in state lives in session storage (survives navigation and reload in a tab); the
