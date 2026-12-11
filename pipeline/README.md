@@ -120,3 +120,14 @@ fresh data, sentiment in [-1, 1]) and then `export.py`, which writes
 scripts/data_branch.sh restore   # pull the live store from the data branch into data/store
 scripts/data_branch.sh publish   # push data/store + data/site/api to the data branch
 ```
+
+## Coin list
+
+The daily job refreshes the coin list from CoinGecko's market-cap ranking (after removing
+stablecoins, wrapped/staked tokens and tokenised real-world assets). A new coin joins once
+it is in the top 50; a coin already tracked stays until it falls out of the top 60, so coins
+near the cut-off don't flip in and out daily. The list is usually 50–55 coins.
+
+Any coin with under 30 days of prices (for example one that just joined) gets its 365-day
+history backfilled in the same run, without overwriting candles already stored. Coins that
+leave keep their history in the store, but are left out of features, the model and the API.

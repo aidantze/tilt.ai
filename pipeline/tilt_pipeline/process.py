@@ -65,6 +65,11 @@ def run_model(store: Store, cfg: model.WalkForward | None = None) -> StepResult:
     cfg = cfg or model.WalkForward()
     result = StepResult("model")
     ohlcv = store.read("ohlcv")
+    universe = store.read("universe")
+    if not universe.empty and not ohlcv.empty:
+        # coins that left the top N keep their history in the store (in case they come
+        # back) but are left out of features, training and strategies
+        ohlcv = ohlcv[ohlcv["symbol"].isin(universe["symbol"])]
     if ohlcv.empty:
         result.warnings.append("no price data")
         return result

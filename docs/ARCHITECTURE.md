@@ -465,6 +465,8 @@ invalid run fails in CI and the last good snapshot stays live.
                  ▼                   │   ▼                    │
 1. UNIVERSE   CoinGecko /coins/markets (top 50 by mcap) → drop stablecoins/wrapped
               Kraken /AssetPairs (1 keyless call) → map BTC→XXBTZUSD, DOGE→XDGUSD…
+              new coins join in the top 50; tracked coins stay while in the top 60;
+              a coin with < 30 days of prices gets its 365-day history backfilled
                                      │
 2. INGEST     prices  ─ hourly: CoinGecko /coins/markets (1 call, all coins) → snapshots.parquet
                       └ daily:  Kraken OHLC (listed coins) or CoinGecko 4-hour candles

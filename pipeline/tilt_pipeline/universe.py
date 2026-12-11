@@ -51,10 +51,20 @@ def kraken_usd_pairs(pairs: pd.DataFrame) -> dict[str, str]:
     return dict(zip(usd["base"], usd["pair"]))
 
 
-def build_universe(markets: pd.DataFrame, kraken_pairs: pd.DataFrame, top_n: int = 50) -> pd.DataFrame:
+# A tracked coin stays until it falls out of the top (top_n + KEEP_BUFFER) eligible coins;
+# a new coin joins once it reaches the top top_n. Stops coins near the cut-off flipping in
+# and out every day.
+KEEP_BUFFER = 10
+
+
+def build_universe(markets: pd.DataFrame, kraken_pairs: pd.DataFrame, top_n: int = 50,
+                   previous: set[str] | None = None, buffer: int = KEEP_BUFFER) -> pd.DataFrame:
     m = markets.dropna(subset=["rank"]).sort_values("rank")
     keep = [not is_excluded(sym, price) for sym, price in zip(m["symbol"], m["price"])]
-    m = m[keep].drop_duplicates("symbol", keep="first").head(top_n).copy()
+    m = m[keep].drop_duplicates("symbol", keep="first").reset_index(drop=True)
+    in_top = m.index < top_n
+    stays = (m.index < top_n + buffer) & m["symbol"].isin(previous or set())
+    m = m[in_top | stays].copy()
 
     lookup = kraken_usd_pairs(kraken_pairs)
     m["kraken_pair"] = pd.Series(
