@@ -117,7 +117,11 @@ tilt.ai/
 ├── web/                 # React app (moved from repo root; Netlify base dir = web)
 ├── pipeline/            # Python package (ported from fins3645_project)
 │   ├── tilt_pipeline/
-│   │   ├── ingest.py    # CoinGecko + Kraken (prices), GNews (news), incremental
+│   │   ├── sources/     # http.py (session, retries, 429 backoff, call counter)
+│   │   │                # coingecko.py · kraken.py · gnews.py (fixed-column DataFrames)
+│   │   ├── universe.py  # top-50 list, CoinGecko id ↔ symbol ↔ Kraken pair mapping
+│   │   ├── ingest.py    # incremental prices + news into the store
+│   │   ├── checks.py    # data-quality checks run before every publish
 │   │   ├── features.py  # stage 2 OHLCV features (grouping fixed)
 │   │   ├── text.py      # cleaning, tokenising, common words
 │   │   ├── sentiment.py # VADER + custom lexicon + local distilroberta (transformers)
@@ -127,10 +131,11 @@ tilt.ai/
 │   │   ├── export.py    # writes api/v1/*.json, validates against schema/
 │   │   └── store.py     # read/write Parquet store
 │   ├── lexicon/vader_custom_lexicon.py
-│   ├── cli.py           # `python -m tilt_pipeline run --job hourly|daily`
+│   ├── cli.py           # `python -m tilt_pipeline run --job hourly|daily [--backfill] [--offline DIR]`
+│   ├── tests/           # unit/ · fixtures/ (recorded API responses) · e2e/ · live/
 │   └── pyproject.toml
 ├── schema/              # JSON Schema: single source of truth for both sides
-├── .github/workflows/pipeline.yml
+├── .github/workflows/   # pipeline.yml (cron) · test.yml (PR CI) · manual-checks.yml (manual only)
 ├── netlify.toml         # base=web, ignore builds when only pipeline/ or docs/ change
 └── docs/
 ```
@@ -445,6 +450,55 @@ Rules: additive changes bump the minor version, breaking changes bump the major 
 to `api/v2/`. The exporter validates every file with `jsonschema` before pushing, so an
 invalid run fails in CI and the last good snapshot stays live.
 
+### 3.8 Pipeline stages
+
+```
+                 ┌─ daily 00:20 UTC ─┐   ┌──── hourly :07 ────┐
+                 ▼                   │   ▼                    │
+1. UNIVERSE   CoinGecko /coins/markets (top 50 by mcap) → drop stablecoins/wrapped
+              Kraken /AssetPairs (1 keyless call) → map BTC→XXBTZUSD, DOGE→XDGUSD…
+                                     │
+2. INGEST     prices  ─ hourly: CoinGecko /coins/markets (1 call, all coins) → snapshots.parquet
+                      └ daily:  Kraken OHLC (listed coins) or CoinGecko 30-min candles
+                                aggregated to the UTC day (the rest) → ohlcv.parquet
+              news    ─ GNews: 1 market query + 2 rotating coin queries, since the last cursor
+                                → news.parquet (deduped by URL hash)
+                                     │
+3. TRANSFORM  features: returns, volume shocks, momentum, volatility, VaR, drawdown
+              (every rolling window grouped by symbol)
+              text: clean title + description, tag coins by symbol/name, macro words → MARKET
+                                     │
+4. SCORE      unscored articles only: VADER + lexicon, plus local distilroberta → comp_avg
+                                     │
+5. MODEL      daily only: next-day return target, walk-forward split,
+              OLS / Ridge / GBR + sentiment filter → signals, equity curves, metrics
+                                     │
+6. SUMMARISE  daily, or after a big sentiment move: Gemini on computed facts + top
+              headlines, with a template fallback
+                                     │
+7. EXPORT     api/v1/*.json → schema validation → data checks → push `data` branch
+              (any failure: nothing is published, the last good snapshot stays live)
+```
+
+Each provider sits behind its own client in `sources/`. Swapping a provider changes one file.
+
+### 3.9 Testing
+
+| Layer | What it covers | When it runs |
+|---|---|---|
+| **Unit tests** (pytest, no network) | Per-symbol rolling windows (no cross-coin bleed), returns/drawdown vs hand-computed values. **No leakage:** next-day target, train dates < test dates, editing future rows can't change past predictions. Sharpe/Sortino/MDD on known series. 30-min → daily candle aggregation on UTC boundaries. Kraken symbol aliases (XBT→BTC, XDG→DOGE) and the stablecoin filter. News dedupe, coin tagging, fetch cursor. Lexicon overrides and VADER + HF averaging (HF model faked). Gemini fallback and rejection of made-up numbers. Store upsert is idempotent. | **Every PR** touching `pipeline/` or `schema/` (`test.yml`), and locally with `pytest` |
+| **Provider client tests** | One recorded response per endpoint in `tests/fixtures/`, replayed with `responses`. Covers parsing, CoinGecko's 401 range error, Kraken's `error` array, 429 backoff. | **Every PR**, part of the unit suite |
+| **Offline end-to-end** (`@pytest.mark.e2e`) | `run --job daily --offline tests/fixtures` runs every stage on recorded data into a temp folder. Checks every `api/v1` file exists and passes the schema. | **Manual only**: `pytest -m e2e` locally, or the `manual-checks.yml` workflow's Run button |
+| **Live smoke test** (`@pytest.mark.live`) | Calls the real CoinGecko, Kraken and GNews APIs for 2 coins and checks the response shapes still match. A few calls per run. | **Manual only**: `pytest -m live` locally (keys from `.env`), or `manual-checks.yml` (keys from Actions secrets) |
+| **Slow model test** (`@pytest.mark.slow`) | Loads the real distilroberta model and scores 3 headlines. | **Manual only**, with the e2e run |
+| **Runtime data checks** (`checks.py`) | Prices > 0, high ≥ low, one row per coin per date, no gap over a few days, sentiment in [−1, 1]. | **Every pipeline run**. A failure blocks publishing. |
+
+- `pytest.ini` deselects `e2e`, `live` and `slow` by default (`-m "not e2e and not live and not slow"`),
+  so plain `pytest` and PR CI never hit the network or download the model.
+- `manual-checks.yml` has only a `workflow_dispatch` trigger (no `schedule`), with a choice
+  input: `e2e`, `live` or `both`. Nothing runs these on a timer.
+- Frontend CI: `npm run build`, plus a check that the generated types still match `schema/`.
+
 ## 4. Free-tier guardrails
 
 - **GitHub Actions:** public repo, standard runners, so minutes are free. Keep the repo public.
@@ -461,15 +515,49 @@ invalid run fails in CI and the last good snapshot stays live.
   it can't charge). ≤ ~9 calls/day, with a template fallback.
 - No paid services, no card on file anywhere.
 
-## 5. Build order (proposed PRs off this branch)
+## 5. Phases
 
-1. **Repo restructure:** move the React app to `web/`, migrate CRA → Vite, add `netlify.toml`. No visual change.
-2. **Pipeline port:** `pipeline/` package from `fins3645_project`, HF model run locally,
-   leakage and grouping fixes, free-source ingest (CoinGecko, Kraken, GNews), Parquet store, JSON export + `schema/`. Runs locally with
-   `python -m tilt_pipeline run --job daily --backfill 365`.
-3. **Automation:** `.github/workflows/pipeline.yml` (hourly + daily cron, secrets,
-   force-push `data` branch). Enable Pages from `data` (a repo setting you approve).
-4. **Data layer in the app:** TanStack Query hooks + generated types + "updated X ago".
-5. **Dashboard rebuild:** react-grid-layout + ECharts panels replacing the PNGs.
-6. **Coin, Strategies and News pages**, then the Gemini summary (pipeline) and its card.
-7. **Cleanup:** remove Cloudinary images and mock data, update the README.
+Each phase is one PR into `feat/live-data-platform`, and nothing merges to `main` without
+your OK.
+
+**Phase 1: Repo restructure** ✅ done
+- React app moved to `web/`, CRA replaced by Vite, `netlify.toml` added. No visual change.
+
+**Phase 2: Pipeline foundations**
+- `pipeline/` package skeleton, `pyproject.toml`, `.env.example`, pytest config with the
+  `e2e` / `live` / `slow` markers deselected by default.
+- `sources/` clients (CoinGecko Demo, Kraken, GNews) with retries, backoff and call counters.
+- `universe.py` mapping, `store.py` Parquet upsert, backfill command.
+- Tests: client fixture tests, mapping, store idempotency.
+- Done when `run --backfill` fills the store locally and `pytest` passes.
+
+**Phase 3: Transform, score and model**
+- Port stage 2–3 from `fins3645_project` with the fixes: per-symbol rolling windows,
+  next-day target, walk-forward split, title + description text.
+- Sentiment with VADER + lexicon + the local distilroberta model.
+- Metrics and strategies.
+- Tests: features, no-leakage, metrics, candle aggregation, sentiment.
+
+**Phase 4: Export and contracts**
+- `schema/` JSON Schemas, `export.py` writing `api/v1`, `checks.py`.
+- The offline end-to-end test and `manual-checks.yml` (manual trigger only).
+- Done when a manual e2e run produces valid files from fixtures.
+
+**Phase 5: Automation and hosting**
+- `pipeline.yml` with the hourly and daily crons, secrets, and the force-pushed `data` branch.
+- `test.yml` for PR CI.
+- Enable GitHub Pages from the `data` branch (a repo setting you approve).
+- Done after one manual live smoke test, then a day of scheduled runs with no failures.
+
+**Phase 6: Frontend data layer**
+- TanStack Query hooks, types generated from `schema/`, polling `meta.json`, "updated X ago".
+
+**Phase 7: Dashboard and pages**
+- react-grid-layout + ECharts panels replacing the PNGs.
+- Coin, Strategies and News pages, with CoinGecko attribution in the footer.
+
+**Phase 8: AI summary**
+- Gemini in `summary.py` with the template fallback and number check, plus the summary card.
+
+**Phase 9: Cleanup**
+- Remove Cloudinary images and mock data, update the README, commit the lockfile.
