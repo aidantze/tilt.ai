@@ -47,7 +47,7 @@ made up). Login is fake: any email and password work, and the 2-step code is `12
 
 ## Status
 
-- PRs 6 and 7a merged.
+- PRs 6, 7a and 7b merged.
 - PR 7a: login → 2-step code → Register, Home, About and Settings. Register also requires the
   email and password confirmations to match (shown inline). Placeholder buttons show a short
   "placeholder in this prototype" message instead of doing nothing silently.
@@ -55,6 +55,14 @@ made up). Login is fake: any email and password work, and the 2-step code is `12
   coin table, AI summary). ⋯ menu: full screen, ask TILT-ee (wired in PR 8), PNG, CSV, copy
   data, about. Logged-in dashboard edits in memory; header search. No pipeline changes needed:
   monthly returns and distributions are computed from the existing equity curves.
+- PR 7c: Prices (coin search, big price, Kraken candles or CoinGecko area chart with volume,
+  7D/1M/3M/1Y, stats, fear and greed, coin news, sentiment and risk widgets), Strategies
+  (all four compared, a card or `?highlight=` greys out the others on every chart, news about
+  the coins the models hold), News (magazine grid, topic chips, search over 180 days via `?q=`)
+  and the article page (summary, sentiment breakdown, coins with moves since the story,
+  related stories, copy link; no full text). Pipeline adds `news/index.json` (schema 1.1.0,
+  additive): every stored article, compact. Until a pipeline run publishes it, the site falls
+  back to the newest 200 from `news/latest.json` and says so. Old .jsx pages removed.
 
 ## Behaviour notes
 
@@ -64,3 +72,7 @@ made up). Login is fake: any email and password work, and the 2-step code is `12
   Prices, Strategies, News, About, Settings.
 - Loading states are shimmer boxes; animations respect `prefers-reduced-motion`.
 - Widgets come from one catalogue, so adding or changing a widget is a small change.
+- Prices and Strategies reuse the catalogue widgets in a fixed layout (`WidgetPanel`), so they
+  keep the ⋯ menu and full-screen view.
+- The price chart has no in-chart zoom: ECharts' zoom captured the page's scroll wheel. The
+  range buttons cover it.

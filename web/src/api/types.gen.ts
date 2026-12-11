@@ -148,6 +148,35 @@ export interface Meta {
   attribution: string[];
 }
 
+// news_index.schema.json
+export interface NewsIndex {
+  schema_version: string;
+  as_of: string;
+  articles: {
+    id: string;
+    title: string;
+    snippet: string;
+    url: string;
+    source: string | null;
+    image_url: string | null;
+    published_at: string;
+    /**
+     * @minItems 1
+     */
+    symbols: string[];
+    is_macro: boolean;
+    sentiment: {
+      compound: number | null;
+      pos: number | null;
+      neg: number | null;
+      neu: number | null;
+      vader: number | null;
+      hf: number | null;
+      label: 'Extreme Fear' | 'Fear' | 'Neutral' | 'Greed' | 'Extreme Greed';
+    };
+  }[];
+}
+
 // news_latest.schema.json
 export interface NewsLatest {
   schema_version: string;

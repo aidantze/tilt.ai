@@ -35,8 +35,8 @@ def test_export_writes_valid_files_and_meta(store, tmp_path):
     meta = export.export(store, tmp_path / "site", now=NOW)
     api = tmp_path / "site" / export.API_PATH
     assert set(meta["files"]) == {"market.json", "coins/index.json", "news/latest.json",
-                                  "strategies.json", "summary.json", "coins/BTC.json",
-                                  "coins/ETH.json"}
+                                  "news/index.json", "strategies.json", "summary.json",
+                                  "coins/BTC.json", "coins/ETH.json"}
     for name, info in meta["files"].items():
         assert export.etag((api / name).read_text()) == info["etag"]
     idx = json.loads((api / "coins/index.json").read_text())["coins"]
@@ -44,6 +44,14 @@ def test_export_writes_valid_files_and_meta(store, tmp_path):
     assert not any(p.name.startswith(".v1-") for p in api.parent.iterdir())
     assert meta["next_run_estimate"] == "2026-11-30T06:23:00Z"
     assert "Data provided by CoinGecko" in meta["attribution"][0]
+    index = json.loads((api / "news/index.json").read_text())["articles"]
+    latest = json.loads((api / "news/latest.json").read_text())["articles"]
+    assert {a["id"] for a in latest} <= {a["id"] for a in index}
+    by_id = {a["id"]: a for a in index}
+    for a in latest:  # the index carries the same snippet and scores as latest.json
+        assert by_id[a["id"]]["snippet"] == a["snippet"]
+        assert {k: by_id[a["id"]]["sentiment"][k] for k in a["sentiment"]} == a["sentiment"]
+    assert all(len(a["snippet"]) <= export.SNIPPET_CHARS for a in index)
 
 
 def test_invalid_document_blocks_publishing_and_keeps_old_files(store, tmp_path, monkeypatch):

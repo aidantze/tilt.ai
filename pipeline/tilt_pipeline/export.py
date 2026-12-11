@@ -26,10 +26,11 @@ from .model import MODELS
 from .sentiment import label_for
 from .store import Store
 
-SCHEMA_VERSION = "1.0.0"
+SCHEMA_VERSION = "1.1.0"  # 1.1: added news/index.json
 SCHEMA_DIR = PIPELINE_DIR.parent / "schema"
 API_PATH = Path("api") / "v1"
 NEWS_LIMIT = 200
+SNIPPET_CHARS = 240
 COIN_NEWS_LIMIT = 20
 STRATEGY_LABELS = {
     "EW": "Equal weight (always invested)",
@@ -50,6 +51,7 @@ SCHEMAS = {
     "market.json": "market.schema.json",
     "coins/index.json": "coins_index.schema.json",
     "news/latest.json": "news_latest.schema.json",
+    "news/index.json": "news_index.schema.json",
     "strategies.json": "strategies.schema.json",
     "summary.json": "summary.schema.json",
 }
@@ -301,22 +303,49 @@ def news_latest(inp: Inputs) -> dict:
     news = inp.scored_news().head(NEWS_LIMIT)
     out = []
     for a in news.to_dict("records"):
-        def avg(k, a=a):
-            vals = [a.get(f"{k}_vr"), a.get(f"{k}_hf")]
-            vals = [v for v in vals if _finite(v)]
-            return ratio(sum(vals) / len(vals)) if vals else None
-        desc = a.get("description") if isinstance(a.get("description"), str) else ""
-        snippet = desc if len(desc) <= 240 else desc[:239].rsplit(" ", 1)[0] + "…"
         out.append({
-            "id": a["article_id"], "title": a["title"], "snippet": snippet, "url": a["url"],
+            "id": a["article_id"], "title": a["title"],
+            "snippet": _trim(a.get("description"), SNIPPET_CHARS), "url": a["url"],
             "source": a.get("source_name") if isinstance(a.get("source_name"), str) else None,
             "provider": "gnews",
             "image_url": a.get("image_url") if isinstance(a.get("image_url"), str) else None,
             "published_at": iso(a["published_at"]),
             "symbols": sorted(a["symbols"], key=lambda s: (s == "MARKET", s)),
             "is_macro": bool(a["is_macro"]),
-            "sentiment": {"compound": ratio(a["comp_avg"]), "pos": avg("pos"), "neg": avg("neg"),
-                          "neu": avg("neu"), "label": label_for(_num(a["comp_avg"]))},
+            "sentiment": {"compound": ratio(a["comp_avg"]), "pos": _avg_scores(a, "pos"),
+                          "neg": _avg_scores(a, "neg"), "neu": _avg_scores(a, "neu"), "label": label_for(_num(a["comp_avg"]))},
+        })
+    return {"schema_version": SCHEMA_VERSION, "as_of": iso(inp.now), "articles": out}
+
+
+def _avg_scores(a: dict, k: str) -> float | None:
+    """Mean of the VADER and Hugging Face scores for one of pos / neg / neu."""
+    vals = [v for v in (a.get(f"{k}_vr"), a.get(f"{k}_hf")) if _finite(v)]
+    return ratio(sum(vals) / len(vals)) if vals else None
+
+
+def _trim(text: object, limit: int) -> str:
+    s = text if isinstance(text, str) else ""
+    return s if len(s) <= limit else s[: limit - 1].rsplit(" ", 1)[0] + "…"
+
+
+def news_index(inp: Inputs) -> dict:
+    """Every stored article (the store keeps 180 days), compact, for search and article pages."""
+    news = inp.scored_news()
+    out = []
+    for a in ([] if news.empty else news.to_dict("records")):
+        out.append({
+            "id": a["article_id"], "title": a["title"],
+            "snippet": _trim(a.get("description"), SNIPPET_CHARS), "url": a["url"],
+            "source": a.get("source_name") if isinstance(a.get("source_name"), str) else None,
+            "image_url": a.get("image_url") if isinstance(a.get("image_url"), str) else None,
+            "published_at": iso(a["published_at"]),
+            "symbols": sorted(a["symbols"], key=lambda s: (s == "MARKET", s)),
+            "is_macro": bool(a["is_macro"]),
+            "sentiment": {"compound": ratio(a["comp_avg"]), "pos": _avg_scores(a, "pos"),
+                          "neg": _avg_scores(a, "neg"), "neu": _avg_scores(a, "neu"),
+                          "vader": ratio(a.get("comp_vr")), "hf": ratio(a.get("comp_hf")),
+                          "label": label_for(_num(a["comp_avg"]))},
         })
     return {"schema_version": SCHEMA_VERSION, "as_of": iso(inp.now), "articles": out}
 
@@ -410,6 +439,7 @@ def build_documents(inp: Inputs) -> dict[str, dict]:
         "market.json": mkt,
         "coins/index.json": coins_index(inp, coins),
         "news/latest.json": news_latest(inp),
+        "news/index.json": news_index(inp),
         "summary.json": template_summary(inp, mkt, coins),
     }
     s = strategies_doc(inp)

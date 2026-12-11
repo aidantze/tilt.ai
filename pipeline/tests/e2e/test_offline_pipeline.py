@@ -68,7 +68,7 @@ def test_offline_daily_run_produces_valid_api(tmp_path, cg_client, kraken_client
     out = tmp_path / "site"
     meta = export.export(store, out, job="daily", warnings=result.warnings, now=NOW)
     api = out / export.API_PATH
-    expected = {"market.json", "coins/index.json", "news/latest.json", "strategies.json",
+    expected = {"market.json", "coins/index.json", "news/latest.json", "news/index.json", "strategies.json",
                 "summary.json", *(f"coins/{s}.json" for s in [*COINS, "LEO"])}
     assert set(meta["files"]) == expected
 
