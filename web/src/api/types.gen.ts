@@ -50,54 +50,29 @@ export interface CoinsIndex {
   /**
    * @minItems 1
    */
-  coins: [
-    {
-      symbol: string;
-      name: string;
-      rank: number | null;
-      image_url: string | null;
-      close: number;
-      return_1d: number | null;
-      return_7d: number | null;
-      volatility_14: number | null;
-      sentiment: number | null;
-      sentiment_label: 'Extreme Fear' | 'Fear' | 'Neutral' | 'Greed' | 'Extreme Greed';
-      articles_7d: number;
-      signals: {
-        OLS: 0 | 1 | null;
-        RIDGE: 0 | 1 | null;
-        GBR: 0 | 1 | null;
-      };
-      /**
-       * @maxItems 8
-       */
-      sparkline_7d: (number | null)[];
-      price_source: 'kraken' | 'coingecko';
-    },
-    ...{
-      symbol: string;
-      name: string;
-      rank: number | null;
-      image_url: string | null;
-      close: number;
-      return_1d: number | null;
-      return_7d: number | null;
-      volatility_14: number | null;
-      sentiment: number | null;
-      sentiment_label: 'Extreme Fear' | 'Fear' | 'Neutral' | 'Greed' | 'Extreme Greed';
-      articles_7d: number;
-      signals: {
-        OLS: 0 | 1 | null;
-        RIDGE: 0 | 1 | null;
-        GBR: 0 | 1 | null;
-      };
-      /**
-       * @maxItems 8
-       */
-      sparkline_7d: (number | null)[];
-      price_source: 'kraken' | 'coingecko';
-    }[]
-  ];
+  coins: {
+    symbol: string;
+    name: string;
+    rank: number | null;
+    image_url: string | null;
+    close: number;
+    return_1d: number | null;
+    return_7d: number | null;
+    volatility_14: number | null;
+    sentiment: number | null;
+    sentiment_label: 'Extreme Fear' | 'Fear' | 'Neutral' | 'Greed' | 'Extreme Greed';
+    articles_7d: number;
+    signals: {
+      OLS: 0 | 1 | null;
+      RIDGE: 0 | 1 | null;
+      GBR: 0 | 1 | null;
+    };
+    /**
+     * @maxItems 8
+     */
+    sparkline_7d: (number | null)[];
+    price_source: 'kraken' | 'coingecko';
+  }[];
 }
 
 // market.schema.json
@@ -170,7 +145,7 @@ export interface Meta {
   /**
    * @minItems 1
    */
-  attribution: [string, ...string[]];
+  attribution: string[];
 }
 
 // news_latest.schema.json
@@ -192,7 +167,7 @@ export interface NewsLatest {
     /**
      * @minItems 1
      */
-    symbols: [string, ...string[]];
+    symbols: string[];
     is_macro: boolean;
     sentiment: {
       compound: number | null;
@@ -224,103 +199,25 @@ export interface Strategies {
    * @minItems 4
    * @maxItems 4
    */
-  strategies: [
-    {
-      id: 'EW' | 'OLS' | 'RIDGE' | 'GBR';
-      label: string;
-      metrics: {
-        total_return: number | null;
-        ann_return: number | null;
-        ann_vol: number | null;
-        sharpe: number | null;
-        sortino: number | null;
-        max_drawdown: number | null;
-        hit_rate: number | null;
-        days: number;
-      };
-      model_fit: null | {
-        test_rmse: number | null;
-        test_r2: number | null;
-        direction_accuracy: number | null;
-      };
-    },
-    {
-      id: 'EW' | 'OLS' | 'RIDGE' | 'GBR';
-      label: string;
-      metrics: {
-        total_return: number | null;
-        ann_return: number | null;
-        ann_vol: number | null;
-        sharpe: number | null;
-        sortino: number | null;
-        max_drawdown: number | null;
-        hit_rate: number | null;
-        days: number;
-      };
-      model_fit: null | {
-        test_rmse: number | null;
-        test_r2: number | null;
-        direction_accuracy: number | null;
-      };
-    },
-    {
-      id: 'EW' | 'OLS' | 'RIDGE' | 'GBR';
-      label: string;
-      metrics: {
-        total_return: number | null;
-        ann_return: number | null;
-        ann_vol: number | null;
-        sharpe: number | null;
-        sortino: number | null;
-        max_drawdown: number | null;
-        hit_rate: number | null;
-        days: number;
-      };
-      model_fit: null | {
-        test_rmse: number | null;
-        test_r2: number | null;
-        direction_accuracy: number | null;
-      };
-    },
-    {
-      id: 'EW' | 'OLS' | 'RIDGE' | 'GBR';
-      label: string;
-      metrics: {
-        total_return: number | null;
-        ann_return: number | null;
-        ann_vol: number | null;
-        sharpe: number | null;
-        sortino: number | null;
-        max_drawdown: number | null;
-        hit_rate: number | null;
-        days: number;
-      };
-      model_fit: null | {
-        test_rmse: number | null;
-        test_r2: number | null;
-        direction_accuracy: number | null;
-      };
-    },
-    ...{
-      id: 'EW' | 'OLS' | 'RIDGE' | 'GBR';
-      label: string;
-      metrics: {
-        total_return: number | null;
-        ann_return: number | null;
-        ann_vol: number | null;
-        sharpe: number | null;
-        sortino: number | null;
-        max_drawdown: number | null;
-        hit_rate: number | null;
-        days: number;
-      };
-      model_fit: null | {
-        test_rmse: number | null;
-        test_r2: number | null;
-        direction_accuracy: number | null;
-      };
-    }[]
-  ];
+  strategies: {
+    id: 'EW' | 'OLS' | 'RIDGE' | 'GBR';
+    label: string;
+    metrics: {
+      total_return: number | null;
+      ann_return: number | null;
+      ann_vol: number | null;
+      sharpe: number | null;
+      sortino: number | null;
+      max_drawdown: number | null;
+      hit_rate: number | null;
+      days: number;
+    };
+    model_fit: null | {
+      test_rmse: number | null;
+      test_r2: number | null;
+      direction_accuracy: number | null;
+    };
+  }[];
   equity_curves: {
     date: string[];
     EW: (number | null)[];
@@ -365,7 +262,7 @@ export interface Summary {
    * @minItems 1
    * @maxItems 4
    */
-  paragraphs: [string, ...string[]];
+  paragraphs: string[];
   /**
    * @maxItems 6
    */

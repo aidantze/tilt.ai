@@ -31,7 +31,7 @@ for (const file of readdirSync(schemaDir).filter((f) => f.endsWith('.schema.json
   schema.title = NAMES[file] ?? schema.title;
   const ts = await compile(schema, schema.title, {
     bannerComment: '', additionalProperties: false, strictIndexSignatures: true,
-    format: true, maxItems: -1, style: { singleQuote: true },
+    format: true, ignoreMinAndMaxItems: true, style: { singleQuote: true },
   });
   parts.push(`// ${file}`, ts.trim(), '');
 }

@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { LogOut, Menu, Settings, User, X } from 'lucide-react';
+import { LogOut, Menu, Search, Settings, User, X } from 'lucide-react';
 import { useAuth } from '../app/auth';
 import { useTheme } from '../app/theme';
 import DataFreshness from './DataFreshness';
 import ThemeToggle from './ThemeToggle';
+import GlobalSearch from './GlobalSearch';
 
 const LOGO_LIGHT = 'https://res.cloudinary.com/dg6nuqapw/image/upload/v1754529036/tilt.ai_logo_transparent_jodeqx.png';
 const LOGO_ON_DARK = 'https://res.cloudinary.com/dg6nuqapw/image/upload/v1754459555/tilt.ai_logo_copy_milji0.png';
@@ -29,6 +30,7 @@ export default function Header() {
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const profileRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -73,8 +75,19 @@ export default function Header() {
           {links.map((l) => <NavLink key={l.to} to={l.to} className={linkClass}>{l.label}</NavLink>)}
         </div>
 
-        <div className="hidden md:flex items-center gap-3">
-          <span className="hidden lg:inline-flex"><DataFreshness onDark={onDark} /></span>
+        <div className="hidden md:flex items-center gap-3 min-w-0">
+          <div className="hidden lg:block w-56 xl:w-72"><GlobalSearch onDark={onDark} /></div>
+          <button
+            type="button"
+            onClick={() => setSearchOpen((o) => !o)}
+            className={`lg:hidden p-2 rounded-full ${onDark ? 'text-white/80 hover:bg-white/10' : 'hover:bg-surface-2'}`}
+            aria-expanded={searchOpen}
+            aria-controls="header-search"
+            aria-label={searchOpen ? 'Close search' : 'Search'}
+          >
+            <Search size={18} aria-hidden="true" />
+          </button>
+          <span className="hidden 2xl:inline-flex"><DataFreshness onDark={onDark} /></span>
           <ThemeToggle onDark={onDark} />
           {isLoggedIn ? (
             <div className="relative" ref={profileRef}>
@@ -125,8 +138,15 @@ export default function Header() {
         </div>
       </nav>
 
+      {searchOpen && (
+        <div id="header-search" className="hidden md:block lg:hidden container mx-auto px-6 pb-3">
+          <GlobalSearch onDark={onDark} onNavigate={() => setSearchOpen(false)} />
+        </div>
+      )}
+
       {menuOpen && (
         <div id="mobile-menu" className="md:hidden px-4 pb-4 space-y-1">
+          <div className="pb-2"><GlobalSearch onDark={onDark} onNavigate={close} /></div>
           {links.map((l) => <NavLink key={l.to} to={l.to} className={mobileLinkClass} onClick={close}>{l.label}</NavLink>)}
           <div className="px-3 py-2"><DataFreshness onDark={onDark} /></div>
           <div className={`border-t pt-3 mt-2 space-y-2 ${onDark ? 'border-white/20' : ''}`}>
