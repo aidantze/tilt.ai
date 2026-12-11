@@ -15,6 +15,11 @@ const SERIES_LIGHT = ['#0077B6', '#E07A00', '#2A9D5B', '#C2185B', '#6A4FC2', '#8
 const SERIES_DARK = ['#4FC3F7', '#FFB74D', '#81C784', '#F48FB1', '#B39DDB', '#E6CF6A', '#4DD0E1', '#B0BEC5'];
 const SERIES_GRAY = ['#27272A', '#71717A', '#A1A1AA', '#52525B', '#3F3F46', '#D4D4D8'];
 
+/** The categorical series colours for a theme (strategy colours use the same order). */
+export function seriesColors(dark: boolean, gray: boolean): string[] {
+  return gray ? (dark ? [...SERIES_GRAY].reverse() : SERIES_GRAY) : dark ? SERIES_DARK : SERIES_LIGHT;
+}
+
 export function readChartColors(): ChartColors {
   const root = document.documentElement;
   const dark = root.classList.contains('dark');
@@ -22,7 +27,7 @@ export function readChartColors(): ChartColors {
   return {
     fg: v('fg'), muted: v('muted'), line: v('line'), surface: v('surface'),
     accent: v('accent-fg'), positive: v('positive'), negative: v('negative'), neutral: v('neutral'),
-    series: gray ? (dark ? [...SERIES_GRAY].reverse() : SERIES_GRAY) : dark ? SERIES_DARK : SERIES_LIGHT,
+    series: seriesColors(dark, gray),
   };
 }
 

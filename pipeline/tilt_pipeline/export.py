@@ -13,6 +13,7 @@ import math
 import os
 import shutil
 import subprocess
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -390,8 +391,8 @@ def strategies_doc(inp: Inputs) -> dict | None:
 
 
 def template_summary(inp: Inputs, mkt: dict, coins: pd.DataFrame) -> dict:
-    """Plain-language summary built only from computed numbers (the Gemini version comes
-    in Phase 8 and falls back to this)."""
+    """Plain-language summary built only from computed numbers (the fallback for the daily
+    Gemini summary in summary.py)."""
     s = mkt["sentiment"]
     b = mkt["breadth"]
     gain = mkt["top_gainers"][0] if mkt["top_gainers"] else None
@@ -513,10 +514,17 @@ def build_meta(inp: Inputs, texts: dict[str, str], previous: dict | None, job: s
 
 
 def export(store: Store, out_dir: Path, job: str = "manual", warnings: list[str] | None = None,
-           now: datetime | None = None, schema_dir: Path = SCHEMA_DIR) -> dict:
-    """Build, validate and atomically publish api/v1 under out_dir. Returns meta."""
+           now: datetime | None = None, schema_dir: Path = SCHEMA_DIR,
+           summarise: Callable[[dict, dict, list[dict]], dict] | None = None) -> dict:
+    """Build, validate and atomically publish api/v1 under out_dir. Returns meta.
+
+    `summarise(template, market, latest_articles)` may replace the template summary (the
+    daily Gemini summary in summary.py); it must return a valid summary.json document."""
     inp = Inputs.load(store, now)
     docs = build_documents(inp)
+    if summarise is not None:
+        docs["summary.json"] = summarise(docs["summary.json"], docs["market.json"],
+                                         docs["news/latest.json"]["articles"])
     validate(docs, schema_dir)
     texts = {name: dumps(doc) for name, doc in docs.items()}
 

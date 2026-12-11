@@ -256,26 +256,39 @@ Page by page:
 
 ### 3.5 The AI summary (Gemini)
 
-- **Model:** the current Gemini Flash (or Flash-Lite) model on the free tier, called from
-  `summary.py` with the `google-genai` SDK.
-- **Input, not raw articles:** a compact JSON of facts the pipeline already computed (market
-  sentiment and change, fear/greed label, breadth, top movers, strategy signals) plus the
-  ~20 highest-impact headlines with their scores. That keeps it to ~2–4k tokens per call.
-- **Output:** structured JSON (`response_schema`) matching `summary.json`: headline,
-  2–3 short paragraphs, key points that each cite the facts or article IDs they came from.
-  The exporter checks that every number in the text appears in the input facts, and rejects
-  the output if not.
-- **Cadence:** once in the daily job, plus at most every 3h intraday *only when* market
-  sentiment moved by more than a threshold. That's ≤ ~9 calls/day. The free-tier
-  limits are set per project and shown in AI Studio (aistudio.google.com/rate-limit).
-  Third-party reports in 2026 range from ~20 to ~1,500 requests/day for Flash, so the design
-  stays under the low end.
-- **Fallback:** if Gemini errors or hits its quota, the pipeline writes a template summary
-  built from the same facts (`method: "template"`) and keeps going. A missing summary
-  never fails the run.
+- **Off until switched on.** It runs only when the repository variable `TILT_GEMINI_SUMMARY`
+  is `1` and `GEMINI_API_KEY` is set. Turn it on only for a key whose Google project has
+  **no billing account** (AI Studio shows the plan as Free): with billing on, every call is
+  charged.
+- **Model:** `GEMINI_MODEL`, default `gemini-2.5-flash`, called over REST from `summary.py`.
+- **Input, not raw articles:** compact facts the pipeline already computed (market
+  sentiment, breadth, top gainers and losers) plus the 8 newest headlines with their scores.
+- **Output:** structured JSON (`responseSchema`): headline, 2–3 short paragraphs, up to 4
+  key points. It is trimmed to the limits and validated against `summary.schema.json`.
+- **Cadence:** at most one successful call per UTC day. The result is cached in
+  `state.json` and reused by the hourly runs; a failed call is retried at the next run.
+- **Fallback:** any error, quota limit or odd output keeps the template summary
+  (`method: "template"`). A Gemini problem never blocks publishing.
 - **Note:** Google may use free-tier prompts to improve its products. That's fine here,
   since the input is public news and computed metrics only.
-- The card is labelled "AI-generated summary (Gemini)", with an "as of" time and source links.
+- The card says when it was written by AI, with an "as of" time and source links.
+
+### 3.5a TILT-ee chat relay
+
+- The browser posts one message (optionally a widget picture and its data) to
+  `/api/tiltee`, a Netlify Function (`web/netlify/functions/tiltee.mts`), which calls Gemini
+  with the key kept in Netlify's environment. No history is sent or stored.
+- Guards: same-site origin only, size caps (1,000 characters, 1.5 MB image, 8 KB data),
+  per-visitor limits (6 a minute, 30 an hour, 80 a day) and a site-wide ceiling (30 a
+  minute, 600 a day), both per function instance; a one-minute pause after an abusive
+  message; a 20 s timeout; friendly fallbacks when Gemini's free quota is used up. The chat
+  also spaces messages (3 s) and blocks instant repeats.
+- Read and reply only: no tools are given to Gemini, and attached widget data is fenced as
+  untrusted data. Web search is off (it would need Google's search-suggestion display).
+- The system prompt (context about TILT.ai plus the rules) lives in
+  `web/netlify/tiltee/prompt.ts`: the one place to change TILT-ee's behaviour.
+- Cost: a call uses a tiny fraction of the Netlify Free plan's 300 monthly credits. If the
+  credits ever ran out, Netlify pauses the site for the rest of the month; it never bills.
 
 ### 3.6 Sentiment: keep the Hugging Face model, run it locally
 

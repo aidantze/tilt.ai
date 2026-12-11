@@ -1,4 +1,4 @@
-import { toPng } from 'html-to-image';
+import { toJpeg, toPng } from 'html-to-image';
 import { toCsv, type Table } from '../lib/csv';
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
@@ -12,6 +12,19 @@ export async function widgetPng(node: HTMLElement): Promise<string> {
     backgroundColor: bg ? `rgb(${bg.split(/\s+/).join(',')})` : '#fff',
     cacheBust: true,
     // Leave out the menu button and edit controls; skip cross-origin images that would taint the canvas.
+    filter: (el) => !(el instanceof HTMLElement && el.dataset.exportIgnore !== undefined),
+    imagePlaceholder: 'data:image/gif;base64,R0lGODlhAQABAAAAACw=',
+  });
+}
+
+/** Smaller picture for TILT-ee: JPEG at 1x, so it stays well under the relay's size cap. */
+export async function widgetImageForAi(node: HTMLElement): Promise<string> {
+  const bg = getComputedStyle(document.documentElement).getPropertyValue('--c-surface').trim();
+  return toJpeg(node, {
+    pixelRatio: 1,
+    quality: 0.8,
+    backgroundColor: bg ? `rgb(${bg.split(/\s+/).join(',')})` : '#fff',
+    cacheBust: true,
     filter: (el) => !(el instanceof HTMLElement && el.dataset.exportIgnore !== undefined),
     imagePlaceholder: 'data:image/gif;base64,R0lGODlhAQABAAAAACw=',
   });

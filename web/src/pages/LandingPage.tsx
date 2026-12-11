@@ -124,7 +124,9 @@ export default function LandingPage() {
   const { isLoggedIn } = useAuth();
   return (
     <div>
-      <section className="relative bg-cover bg-center" style={{ backgroundImage: `url("${HERO_IMAGE}")` }}>
+      <section className="relative overflow-hidden">
+        {/* Background photo, slightly blurred (scaled up so the blurred edges stay off-screen). */}
+        <div className="absolute inset-0 bg-cover bg-center scale-105 blur-[3px]" style={{ backgroundImage: `url("${HERO_IMAGE}")` }} aria-hidden="true" />
         <div className="absolute inset-0 bg-brand/80" aria-hidden="true" />
         <div className="relative container mx-auto px-6 py-24 md:py-32 text-center text-white">
           <LivePulse />

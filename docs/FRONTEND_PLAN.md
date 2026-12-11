@@ -47,7 +47,7 @@ made up). Login is fake: any email and password work, and the 2-step code is `12
 
 ## Status
 
-- PRs 6, 7a and 7b merged.
+- PRs 6, 7a, 7b and 7c merged.
 - PR 7a: login → 2-step code → Register, Home, About and Settings. Register also requires the
   email and password confirmations to match (shown inline). Placeholder buttons show a short
   "placeholder in this prototype" message instead of doing nothing silently.
@@ -63,6 +63,25 @@ made up). Login is fake: any email and password work, and the 2-step code is `12
   related stories, copy link; no full text). Pipeline adds `news/index.json` (schema 1.1.0,
   additive): every stored article, compact. Until a pipeline run publishes it, the site falls
   back to the newest 200 from `news/latest.json` and says so. Old .jsx pages removed.
+- PR 8: TILT-ee (bird button when logged in, not on Settings; chat panel that doesn't block
+  the page; typing dots; no memory; "Ask TILT-ee to summarise" sends a small JPEG of the
+  widget plus its data) through the `/api/tiltee` Netlify Function, and the optional daily
+  Gemini summary in the pipeline. Also: dark mode by default, "Data updated X ago", article
+  Back returns to the previous page, price chart ⋯ menu (full screen, PNG, OHLCV CSV, copy,
+  ask TILT-ee), calendar-based ranges with YTD, strategy colours when highlighted, level
+  default dashboard rows, slightly blurred home hero.
+
+## Turning on TILT-ee and the AI summary (owner)
+
+Nothing calls Gemini until you do these. First confirm the key's Google project is on the
+free tier: aistudio.google.com → API keys → the key's project shows **Free** (no billing
+account linked). With billing on, every call is charged.
+
+1. **Chat:** Netlify → the site → Project configuration → Environment variables → add
+   `GEMINI_API_KEY` (scope: Functions). Optional: `GEMINI_MODEL`. Redeploy.
+2. **Daily summary:** GitHub → repo Settings → Secrets and variables → Actions →
+   Variables → New repository variable `TILT_GEMINI_SUMMARY` = `1`.
+3. **Guardrails:** edit `web/netlify/tiltee/prompt.ts`.
 
 ## Behaviour notes
 

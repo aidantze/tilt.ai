@@ -11,27 +11,30 @@ export interface DashboardState {
   layouts: ResponsiveLayouts<Breakpoint>;
 }
 
-const DEFAULT_MEMBER: [string, WidgetConfig?][] = [
-  ['market-sentiment'], ['fear-greed', { coin: 'MARKET' }], ['breadth'],
-  ['top-movers'], ['top-news', { topic: 'ALL' }],
-  ['coin-price', { coin: 'BTC' }], ['ai-summary'],
-  ['equity-curves'], ['strategy-metrics'],
-  ['coin-table'],
+/** [type, config, size]: the defaults set sizes so each row's widgets end level (8 columns). */
+type Spec = [string, WidgetConfig?, { w: number; h: number }?][];
+
+const DEFAULT_MEMBER: Spec = [
+  ['market-sentiment', undefined, { w: 4, h: 5 }], ['fear-greed', { coin: 'MARKET' }, { w: 2, h: 5 }], ['breadth', undefined, { w: 2, h: 5 }],
+  ['top-movers', undefined, { w: 4, h: 6 }], ['top-news', { topic: 'ALL' }, { w: 4, h: 6 }],
+  ['coin-price', { coin: 'BTC' }, { w: 4, h: 5 }], ['ai-summary', undefined, { w: 4, h: 5 }],
+  ['equity-curves', undefined, { w: 4, h: 5 }], ['strategy-metrics', undefined, { w: 4, h: 5 }],
+  ['coin-table', undefined, { w: 8, h: 7 }],
 ];
 
 /** The fixed dashboard for visitors who aren't logged in. */
-export const DEFAULT_PUBLIC: [string, WidgetConfig?][] = [
-  ['market-sentiment'], ['fear-greed', { coin: 'MARKET' }], ['breadth'],
-  ['top-movers'], ['top-news', { topic: 'ALL' }],
-  ['coin-table'],
+export const DEFAULT_PUBLIC: Spec = [
+  ['market-sentiment', undefined, { w: 4, h: 5 }], ['fear-greed', { coin: 'MARKET' }, { w: 2, h: 5 }], ['breadth', undefined, { w: 2, h: 5 }],
+  ['top-news', { topic: 'ALL' }, { w: 4, h: 6 }], ['top-movers', undefined, { w: 4, h: 6 }],
+  ['coin-table', undefined, { w: 8, h: 7 }],
 ];
 
 let seq = 0;
 const newId = (type: string) => `${type}-${++seq}`;
 
-export function buildDashboard(spec: [string, WidgetConfig?][]): DashboardState {
+export function buildDashboard(spec: Spec): DashboardState {
   const instances = spec.map(([type, config]) => ({ id: newId(type), type, config: config ?? WIDGET_BY_TYPE[type].defaultConfig ?? {} }));
-  const sizes = instances.map((i) => WIDGET_BY_TYPE[i.type].size);
+  const sizes = spec.map(([type, , size]) => size ?? WIDGET_BY_TYPE[type].size);
   const lg = flow(sizes, COLS.lg).map((b, k) => {
     const def = WIDGET_BY_TYPE[instances[k].type];
     return { i: instances[k].id, ...b, minW: def.min.w, minH: def.min.h };

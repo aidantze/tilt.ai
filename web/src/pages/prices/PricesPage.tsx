@@ -1,12 +1,12 @@
 import { useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Check, Minus } from 'lucide-react';
 import { useCoin, useCoinsIndex, useNewsIndex, formatAgo } from '../../api';
 import ArticleCard from '../../components/news/ArticleCard';
 import DataFreshness from '../../components/DataFreshness';
 import { num, pct, pctPlain, sentimentTone, toneClass, usd } from '../../lib/format';
 import { articlesAbout } from '../../lib/news';
 import WidgetPanel from '../../widgets/WidgetPanel';
+import { STRATEGY_NAMES } from '../../widgets/library/shared';
 import CoinPicker from './CoinPicker';
 import PriceChart from './PriceChart';
 
@@ -95,17 +95,15 @@ export default function PricesPage() {
                 <Stat label="News sentiment (7 d)" hint={`${coin.articles_7d} ${coin.articles_7d === 1 ? 'story' : 'stories'}`}>
                   <span className={sentimentTone(coin.sentiment_label)}>{num(coin.sentiment)} · {coin.sentiment_label}</span>
                 </Stat>
-                <Stat label="Model signals today" hint="Would each model hold it?">
-                  <span className="flex gap-3 text-sm">
-                    {models.map((m) => (
-                      <span key={m} className="inline-flex items-center gap-0.5">
-                        {m}
-                        {coin.signals[m] === 1 ? <Check size={15} className="text-positive" aria-label="holds" />
-                          : coin.signals[m] === 0 ? <Minus size={15} className="text-muted" aria-label="doesn’t hold" />
-                            : <span className="text-muted" aria-label="no signal">?</span>}
+                <Stat label="Model signals today">
+                  {(() => {
+                    const held = models.filter((m) => coin.signals[m] === 1);
+                    return held.length ? (
+                      <span className="flex flex-wrap gap-1.5">
+                        {held.map((m) => <span key={m} className="px-2 py-0.5 rounded-md bg-accent/15 text-accent-fg text-sm font-semibold">{STRATEGY_NAMES[m]}</span>)}
                       </span>
-                    ))}
-                  </span>
+                    ) : <span className="text-sm font-medium text-muted">None of the strategies hold this coin</span>;
+                  })()}
                 </Stat>
               </div>
             </div>

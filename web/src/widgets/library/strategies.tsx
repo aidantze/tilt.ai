@@ -8,7 +8,7 @@ import { seriesTable } from '../../lib/csv';
 import { histogram, monthlyReturns, returnsFromEquity } from '../../lib/stats';
 import { useWidgetExport } from '../exportContext';
 import type { WidgetProps } from '../types';
-import { Empty, FillChart, STRATEGY_IDS, STRATEGY_NAMES, timeAxis, WidgetStatus, type StrategyId } from './shared';
+import { Empty, FillChart, STRATEGY_IDS, STRATEGY_NAMES, timeAxis, useStrategyColors, WidgetStatus, type StrategyId } from './shared';
 
 const disclaimerOf = (s?: Strategies) => s?.disclaimer ?? 'Backtested research output. Not investment advice.';
 
@@ -32,12 +32,14 @@ function lineOption(view: { date: string[]; values: Record<StrategyId, (number |
     grid: { left: 8, right: 8, top: 28, bottom: 8, containLabel: true },
     xAxis: timeAxis(view?.date ?? [], c),
     yAxis: { type: 'value', scale: true, axisLabel: { color: c.muted, formatter: fmt } },
-    series: STRATEGY_IDS.map((id) => {
+    series: STRATEGY_IDS.map((id, i) => {
       const dim = dimmed(id, highlight);
       return {
         name: STRATEGY_NAMES[id], type: 'line', data: view?.values[id], showSymbol: false, connectNulls: true, z: dim ? 1 : 3,
         lineStyle: { width: highlight === id ? 3 : id === 'EW' ? 2.5 : 1.6, type: id === 'EW' ? 'dashed' : 'solid', opacity: dim ? 0.45 : 1 },
-        ...(dim ? { itemStyle: { color: c.muted } } : {}),
+        // Explicit colours: ECharts only hands palette colours to series without one, so
+        // greying some would otherwise shift everyone else's colour.
+        itemStyle: { color: dim ? c.muted : c.series[i % c.series.length] },
       };
     }),
   };
@@ -84,6 +86,7 @@ export function RollingVol({ config }: WidgetProps) {
 
 export function StrategyMetrics({ config, expanded }: WidgetProps) {
   const { data, isPending, isError } = useStrategies();
+  const colors = useStrategyColors();
   useWidgetExport(useMemo(() => data && {
     table: {
       columns: ['strategy', 'total_return', 'ann_return', 'ann_vol', 'sharpe', 'sortino', 'max_drawdown', 'hit_rate', 'days', 'direction_accuracy'],
@@ -114,7 +117,8 @@ export function StrategyMetrics({ config, expanded }: WidgetProps) {
             </thead>
             <tbody>
               {data.strategies.map((s) => (
-                <tr key={s.id} className={`border-t text-right tabular-nums ${config.highlight === s.id ? 'bg-accent/10' : dimmed(s.id, config.highlight) ? 'opacity-50' : ''}`}>
+                <tr key={s.id} className={`border-t text-right tabular-nums ${dimmed(s.id, config.highlight) ? 'opacity-50' : ''}`}
+                  style={config.highlight === s.id ? { backgroundColor: `${colors[s.id]}26` } : undefined}>
                   <th scope="row" className="py-1.5 text-left font-semibold">
                     {STRATEGY_NAMES[s.id]}{s.id === best && <span className="ml-1.5 text-[10px] font-semibold uppercase text-accent-fg">Best Sharpe</span>}
                   </th>
@@ -173,11 +177,12 @@ export function StrategyRadar({ config }: WidgetProps) {
       type: 'radar', symbolSize: 4,
       data: (axes?.scaled ?? []).map((s) => {
         const dim = dimmed(s.id, config.highlight);
+        const color = c.series[STRATEGY_IDS.indexOf(s.id) % c.series.length];
         return {
           name: STRATEGY_NAMES[s.id], value: s.values, z: dim ? 1 : 3,
           areaStyle: { opacity: config.highlight === s.id ? 0.25 : dim ? 0.02 : 0.08 },
           lineStyle: { width: config.highlight === s.id ? 3 : 1.5, opacity: dim ? 0.4 : 1 },
-          ...(dim ? { itemStyle: { color: c.muted } } : {}),
+          itemStyle: { color: dim ? c.muted : color },
         };
       }),
     }],
@@ -206,7 +211,7 @@ export function MonthlyReturns({ config }: WidgetProps) {
       xAxis: { type: 'category', data: grid?.months, splitArea: { show: false }, axisLabel: { color: c.muted } },
       yAxis: {
         type: 'category', data: STRATEGY_IDS.map((id) => id),
-        axisLabel: { color: c.fg, formatter: (id: string) => (id === config.highlight ? `{hl|${id}}` : dimmed(id, config.highlight) ? `{dim|${id}}` : id), rich: { hl: { fontWeight: 'bold', color: c.accent }, dim: { color: c.muted } } },
+        axisLabel: { color: c.fg, formatter: (id: string) => (id === config.highlight ? `{hl|${id}}` : dimmed(id, config.highlight) ? `{dim|${id}}` : id), rich: { hl: { fontWeight: 'bold', color: c.series[STRATEGY_IDS.indexOf(config.highlight as StrategyId)] ?? c.accent }, dim: { color: c.muted } } },
       },
       visualMap: { min: -m, max: m, calculable: false, orient: 'horizontal', left: 'center', bottom: 0, itemHeight: 80, text: ['', ''], inRange: { color: [c.negative, c.surface, c.positive] }, textStyle: { color: c.muted }, formatter: (v: number) => pct(v, 0) },
       series: [{
@@ -243,7 +248,7 @@ export function ReturnDistribution({ config }: WidgetProps) {
     yAxis: { type: 'value', name: 'Days', minInterval: 1 },
     series: STRATEGY_IDS.map((id, i) => ({
       name: STRATEGY_NAMES[id], type: 'bar', barGap: '-100%', data: hist?.counts[i], z: dimmed(id, config.highlight) ? 1 : 3,
-      itemStyle: dimmed(id, config.highlight) ? { opacity: 0.25, color: c.muted } : { opacity: config.highlight === id ? 0.85 : 0.55 },
+      itemStyle: dimmed(id, config.highlight) ? { opacity: 0.25, color: c.muted } : { opacity: config.highlight === id ? 0.85 : 0.55, color: c.series[i % c.series.length] },
     })),
   }), [hist, config.highlight]);
   return (
@@ -278,6 +283,7 @@ export function StrategyCorrelation() {
 
 export function CurrentSignals({ config, expanded }: WidgetProps) {
   const { data, isPending, isError } = useStrategies();
+  const colors = useStrategyColors();
   const rows = useMemo(() => {
     const by = new Map<string, Set<string>>();
     for (const s of data?.current_signals ?? []) {
@@ -299,13 +305,13 @@ export function CurrentSignals({ config, expanded }: WidgetProps) {
         <div>
           <p className="text-xs text-muted mb-1">Coins each model would hold for {data?.signal_date}. {rows.length} coins in total.</p>
           <table className="w-full text-sm">
-            <thead><tr className="text-xs text-muted"><th scope="col" className="py-1 text-left font-medium">Coin</th>{models.map((m) => <th key={m} scope="col" className={`py-1 font-medium ${config.highlight === m ? 'text-accent-fg font-bold' : ''}`}>{m}</th>)}</tr></thead>
+            <thead><tr className="text-xs text-muted"><th scope="col" className="py-1 text-left font-medium">Coin</th>{models.map((m) => <th key={m} scope="col" className={`py-1 font-medium ${config.highlight === m ? 'font-bold' : ''}`} style={config.highlight === m ? { color: colors[m] } : undefined}>{m}</th>)}</tr></thead>
             <tbody>
               {shown.map((r) => (
                 <tr key={r.symbol} className="border-t">
                   <th scope="row" className="py-1 text-left font-semibold">{r.symbol}</th>
                   {models.map((m) => (
-                    <td key={m} className={`py-1 text-center ${config.highlight === m ? 'bg-accent/10' : dimmed(m, config.highlight) ? 'opacity-40' : ''}`}>
+                    <td key={m} className={`py-1 text-center ${dimmed(m, config.highlight) ? 'opacity-40' : ''}`} style={config.highlight === m ? { backgroundColor: `${colors[m]}1f` } : undefined}>
                       {r.set.has(m)
                         ? <Check size={16} className="inline text-positive" aria-label="Held" />
                         : <Minus size={14} className="inline text-muted/50" aria-label="Not held" />}

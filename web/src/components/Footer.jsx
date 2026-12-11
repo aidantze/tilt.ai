@@ -1,5 +1,8 @@
 import React from 'react';
 import { Linkedin, Twitter, Youtube } from 'lucide-react';
+
+// Deliberately a Google video search for a famous music video. Owner's choice.
+const YOUTUBE_URL = 'https://www.google.com/search?sca_esv=0706f1b941f9b0ba&sxsrf=AKL5yDiJODaQAf_aIbtlt6hDJIEOyGgb4A:1796987832847&udm=vids&fbs=ACAhTvwdifjn2dKXmjtOfBxVFl_koHVe5RLSnJlTH2QYaq_YVfnwA0k4pzZ9d-ZbRA0e6twiIZ3143njO9lVkG2CPCx-TUzHoObPBOlk2MxfmAqhd8n_wPKyWgVRsXhrExqPkhAk_3fsgHqf55n7v-ivucqq_MFUifqUzH-t3_BL9oVifIoA0tP9WJm9LRW6j6DtNonbtZ6JR25dsQ4LNXOx1qoagftGTA&q=rickroll&sa=X&ved=2ahUKEwiN28SrncuYAxVor1YBHbPLJ-gQtKgLegQIMBAB&biw=1920&bih=929&dpr=2#:~:text=25%20Oct%202009-,Rick%20Roll%20(Different%20link%20%2B%20no%20ads),www.youtube.com%20%E2%80%BA%20watch,-0%3A08';
 import { Link } from 'react-router-dom';
 
 const Footer = () => {
@@ -31,7 +34,7 @@ const Footer = () => {
                             {/* FIX: Changed from <a> to <button> for non-navigating placeholders */ }
                             <button type="button" aria-label="Twitter (placeholder)" className="hover:text-white"><Twitter aria-hidden="true" /></button>
                             <button type="button" aria-label="LinkedIn (placeholder)" className="hover:text-white"><Linkedin aria-hidden="true" /></button>
-                            <button type="button" aria-label="YouTube (placeholder)" className="hover:text-white"><Youtube aria-hidden="true" /></button>
+                            <a href={YOUTUBE_URL} target="_blank" rel="noopener noreferrer" aria-label="YouTube (opens in a new tab)" className="hover:text-white"><Youtube aria-hidden="true" /></a>
                         </div>
                     </div>
                 </div>
