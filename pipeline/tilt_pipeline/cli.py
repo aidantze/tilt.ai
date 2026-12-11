@@ -77,12 +77,14 @@ def cmd_backfill(args, settings: Settings) -> int:
 
 def cmd_ingest(args, settings: Settings) -> int:
     store, clients, started = Store(settings.store_dir), make_clients(settings), time.monotonic()
+    results = []
     if args.job == "daily":
         universe = ingest.refresh_universe(store, clients, settings.top_n)
+        results.append(ingest.backfill_new_coins(store, clients, universe))
     else:
         universe = ingest.load_universe(store)
     snap_result, snapshot = ingest.snapshot_markets(store, clients, universe)
-    results = [snap_result]
+    results.append(snap_result)
     if args.job == "daily":
         results.append(ingest.update_daily_candles(store, clients, universe, snapshot))
     results.append(ingest.fetch_news(store, clients, universe))

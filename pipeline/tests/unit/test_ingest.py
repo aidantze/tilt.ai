@@ -147,3 +147,35 @@ def test_is_blocked_source_matches_subdomains_only_on_real_domain():
     assert ingest.is_blocked_source("https://aggregator.test/a", "https://www.cointelegraph.com")
     assert not ingest.is_blocked_source("https://notcointelegraph.com/a")
     assert not ingest.is_blocked_source(None, None)
+
+
+def test_new_coins_get_history_without_overwriting_existing_candles(tmp_path):
+    store = Store(tmp_path)
+    old = UNIVERSE[UNIVERSE["symbol"] != "HYPE"]
+    ingest.backfill_prices(store, clients(), old, today=NOW)
+    long_btc = pd.DataFrame({"symbol": "BTC", "date": pd.date_range("2026-10-01", periods=60),
+                             "open": 9.0, "high": 9.0, "low": 9.0, "close": 9.0,
+                             "usd_volume": 1.0, "crypto_volume": 1.0, "source": "kraken"})
+    store.upsert("ohlcv", long_btc)
+    # HYPE just joined: one full candle built from intraday data, no history
+    store.upsert("ohlcv", pd.DataFrame({"symbol": ["HYPE"], "date": [pd.Timestamp("2026-12-10")],
+                                        "open": [1.0], "high": [2.0], "low": [0.5], "close": [1.7],
+                                        "usd_volume": [5.0], "crypto_volume": [None],
+                                        "source": ["coingecko_ohlc"]}))
+    c = clients()
+    r = ingest.backfill_new_coins(store, c, UNIVERSE, today=NOW)
+    assert c.coingecko.history_called == ["hyperliquid"]
+    assert c.kraken.pairs_called == ["SOLUSD"]  # SOL has 3 days only; BTC has 60+, skipped
+    assert r.name == "backfill_new_coins" and r.rows_added == 2  # HYPE 12-08, 12-09
+    hype = store.read("ohlcv").query("symbol == 'HYPE'").set_index("date")
+    assert hype.loc["2026-12-10", "source"] == "coingecko_ohlc"  # kept, not overwritten
+    assert len(hype) == 3
+
+
+def test_no_backfill_when_every_coin_has_history(tmp_path):
+    store = Store(tmp_path)
+    store.upsert("ohlcv", pd.DataFrame({"symbol": "BTC", "date": pd.date_range("2026-10-01", periods=40),
+                                        "close": 1.0}))
+    c = clients()
+    r = ingest.backfill_new_coins(store, c, UNIVERSE[UNIVERSE["symbol"] == "BTC"], today=NOW)
+    assert c.kraken.pairs_called == [] and r.rows_added == 0

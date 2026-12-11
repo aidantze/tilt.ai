@@ -70,7 +70,13 @@ def _per_coin_error(exc: SourceError, symbol: str, result: StepResult) -> None:
 def refresh_universe(store: Store, clients: Clients, top_n: int) -> pd.DataFrame:
     markets = clients.coingecko.markets(per_page=max(100, top_n * 2))
     pairs = clients.kraken.asset_pairs()
-    universe = build_universe(markets, pairs, top_n=top_n)
+    old = store.read("universe")
+    previous = set(old["symbol"]) if not old.empty else set()
+    universe = build_universe(markets, pairs, top_n=top_n, previous=previous)
+    if previous:
+        joined, left = set(universe["symbol"]) - previous, previous - set(universe["symbol"])
+        if joined or left:
+            log.info("universe: joined %s; left %s", sorted(joined) or "none", sorted(left) or "none")
     mapped = [p for p in universe["kraken_pair"] if isinstance(p, str)]
     universe, dropped = drop_mismatched_kraken_pairs(
         universe, markets, clients.kraken.last_prices(mapped))
@@ -93,11 +99,16 @@ def load_universe(store: Store) -> pd.DataFrame:
 # --- prices -----------------------------------------------------------------
 
 def backfill_prices(store: Store, clients: Clients, universe: pd.DataFrame, days: int = 365,
-                    today: datetime | None = None) -> StepResult:
-    """Daily history per coin: Kraken candles where listed, CoinGecko close/volume otherwise."""
+                    today: datetime | None = None, overwrite: bool = True,
+                    name: str = "backfill_prices") -> StepResult:
+    """Daily history per coin: Kraken candles where listed, CoinGecko close/volume otherwise.
+
+    overwrite=False keeps rows already in the store (e.g. a full candle built from intraday
+    data is not replaced by a close-only history row for the same day).
+    """
     today = today or utcnow()
     start = pd.Timestamp(today.date()) - pd.Timedelta(days=days)
-    result = StepResult("backfill_prices")
+    result = StepResult(name)
     frames = []
     for row in universe.itertuples():
         try:
@@ -113,9 +124,32 @@ def backfill_prices(store: Store, clients: Clients, universe: pd.DataFrame, days
             continue
         frames.append(df[df["date"] >= start])
     if frames:
-        up = store.upsert("ohlcv", pd.concat(frames, ignore_index=True))
+        new = pd.concat(frames, ignore_index=True)
+        if not overwrite:
+            existing = store.read("ohlcv")
+            if not existing.empty:
+                keys = pd.MultiIndex.from_frame(existing[["symbol", "date"]])
+                new = new[~pd.MultiIndex.from_frame(new[["symbol", "date"]]).isin(keys)]
+        up = store.upsert("ohlcv", new)
         result.rows_added, result.rows_total = up.added, up.total
     return result
+
+
+MIN_HISTORY_DAYS = 30
+
+
+def backfill_new_coins(store: Store, clients: Clients, universe: pd.DataFrame, days: int = 365,
+                       today: datetime | None = None) -> StepResult:
+    """Fetch full history for coins with under MIN_HISTORY_DAYS of prices, e.g. a coin that
+    just entered the top N. One Kraken or CoinGecko call per such coin."""
+    ohlcv = store.read("ohlcv")
+    counts = ohlcv.groupby("symbol").size() if not ohlcv.empty else pd.Series(dtype=int)
+    need = universe[universe["symbol"].map(counts).fillna(0) < MIN_HISTORY_DAYS]
+    if need.empty:
+        return StepResult("backfill_new_coins", rows_total=len(ohlcv))
+    log.info("backfilling history for %s", ", ".join(need["symbol"]))
+    return backfill_prices(store, clients, need, days=days, today=today, overwrite=False,
+                           name="backfill_new_coins")
 
 
 def snapshot_markets(store: Store, clients: Clients, universe: pd.DataFrame,

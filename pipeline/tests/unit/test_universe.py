@@ -71,3 +71,14 @@ def test_mismatched_kraken_prices_are_unmapped():
     pairs = dict(zip(out["symbol"], out["kraken_pair"]))
     assert pairs == {"BTC": "XXBTZUSD", "M": None, "SOL": None, "XRP": None}
     assert len(dropped) == 2 and dropped[0].startswith("M: Kraken MUSD price is 2.21x")
+
+
+def test_tracked_coins_stay_within_buffer_and_new_ones_need_top_n():
+    m = pd.DataFrame({"coingecko_id": [f"c{i}" for i in range(8)],
+                      "symbol": [f"C{i}" for i in range(8)], "name": [f"Coin {i}" for i in range(8)],
+                      "rank": range(1, 9), "price": 5.0})
+    # C3 was tracked and slipped to 4th (outside top 3 but inside 3 + 2): it stays
+    u = build_universe(m, PAIRS, top_n=3, previous={"C0", "C1", "C3", "C6"}, buffer=2)
+    assert list(u["symbol"]) == ["C0", "C1", "C2", "C3"]  # C6 is beyond the buffer: dropped
+    # nothing tracked before: plain top 3
+    assert list(build_universe(m, PAIRS, top_n=3)["symbol"]) == ["C0", "C1", "C2"]

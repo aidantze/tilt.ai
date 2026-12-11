@@ -70,3 +70,13 @@ def test_prune_keeps_180_days_drops_content_and_preserves_old_daily_sentiment(tm
     pd.testing.assert_frame_equal(after.sort_values(["symbol", "date"]).reset_index(drop=True),
                                   before.sort_values(["symbol", "date"]).reset_index(drop=True),
                                   check_dtype=False)
+
+
+def test_model_ignores_coins_that_left_the_universe(tmp_path):
+    store = seed_store(tmp_path)
+    o = store.read("ohlcv")
+    store.write("ohlcv", pd.concat([o, o[o["symbol"] == "ETH"].assign(symbol="ETC")]))
+    process.run_model(store, WalkForward(min_train_days=40, retrain_every=10))
+    assert set(store.read("features")["symbol"]) == {"BTC", "ETH"}
+    assert set(store.read("predictions")["symbol"]) == {"BTC", "ETH"}
+    assert "ETC" in set(store.read("ohlcv")["symbol"])  # history kept in the store
