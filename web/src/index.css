@@ -97,3 +97,23 @@
   from { opacity: 0; transform: translateY(4px); }
   to   { opacity: 1; transform: none; }
 }
+
+/* Dashboard grid */
+.widget-enter { animation: fade-in 280ms ease-out both; }
+.react-grid-item.react-grid-placeholder {
+  background: rgb(var(--c-accent) / 0.25);
+  border: 2px dashed rgb(var(--c-accent));
+  border-radius: 0.75rem;
+  opacity: 1;
+}
+/* Keep an open widget menu above the widgets after it in the page. */
+.react-grid-item:has([aria-haspopup='menu'][aria-expanded='true']) { z-index: 30; }
+.dashboard-editing .react-grid-item > .react-resizable-handle { opacity: 1; width: 24px; height: 24px; }
+.dashboard-editing .react-grid-item > .react-resizable-handle::after {
+  right: 6px; bottom: 6px; width: 9px; height: 9px;
+  border-right: 3px solid rgb(16 185 129); border-bottom: 3px solid rgb(16 185 129);
+}
+.react-grid-item:not(.react-draggable) > .react-resizable-handle { display: none; }
+.dashboard-editing .react-draggable { cursor: grab; }
+.dashboard-editing .react-draggable-dragging { cursor: grabbing; }
+.dashboard-editing .react-draggable-dragging article { box-shadow: 0 12px 32px rgb(0 0 0 / 0.25); }

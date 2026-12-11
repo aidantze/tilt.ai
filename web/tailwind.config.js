@@ -1,3 +1,5 @@
+import containerQueries from '@tailwindcss/container-queries';
+
 /** @type {import('tailwindcss').Config} */
 const token = (name) => `rgb(var(--c-${name}) / <alpha-value>)`;
 
@@ -34,5 +36,5 @@ export default {
             borderColor: { DEFAULT: token('line') },
         },
     },
-    plugins: [],
+    plugins: [containerQueries],
 };

@@ -47,10 +47,14 @@ made up). Login is fake: any email and password work, and the 2-step code is `12
 
 ## Status
 
-- PR 6 merged.
+- PRs 6 and 7a merged.
 - PR 7a: login → 2-step code → Register, Home, About and Settings. Register also requires the
   email and password confirmations to match (shown inline). Placeholder buttons show a short
   "placeholder in this prototype" message instead of doing nothing silently.
+- PR 7b: 22 widgets from live data (the old static charts plus top news, gauge, breadth,
+  coin table, AI summary). ⋯ menu: full screen, ask TILT-ee (wired in PR 8), PNG, CSV, copy
+  data, about. Logged-in dashboard edits in memory; header search. No pipeline changes needed:
+  monthly returns and distributions are computed from the existing equity curves.
 
 ## Behaviour notes
 
