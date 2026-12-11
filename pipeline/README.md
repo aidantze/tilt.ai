@@ -110,7 +110,9 @@ fresh data, sentiment in [-1, 1]) and then `export.py`, which writes
   as a 14-day artifact for rollback.
 - GitHub Pages serves the `data` branch, so the site reads
   `https://aidantze.github.io/tilt.ai/api/v1/meta.json`.
-- `.github/workflows/test.yml` runs ruff and the unit tests on PRs (no secrets, no network).
+- `.github/workflows/test.yml` runs on every PR and push to `main`: `pipeline` (ruff + unit
+  tests) and `web` (`npm ci && npm run build`). No secrets, no network. Both are meant to be
+  required checks in the `main` ruleset.
 - News is kept in full for 180 days, then only as daily sentiment averages. The article body
   excerpt isn't stored, since `data` (like the whole repo) is public.
 

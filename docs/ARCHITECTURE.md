@@ -494,7 +494,7 @@ Each provider sits behind its own client in `sources/`. Swapping a provider chan
 
 | Layer | What it covers | When it runs |
 |---|---|---|
-| **Unit tests** (pytest, no network) | Per-symbol rolling windows (no cross-coin bleed), returns/drawdown vs hand-computed values. **No leakage:** next-day target, train dates < test dates, editing future rows can't change past predictions. Sharpe/Sortino/MDD on known series. Intraday → daily candle aggregation on UTC boundaries. Kraken symbol aliases (XBT→BTC, XDG→DOGE) and the stablecoin filter. News dedupe, coin tagging, fetch cursor. Lexicon overrides and VADER + HF averaging (HF model faked). Gemini fallback and rejection of made-up numbers. Store upsert is idempotent. | **Every PR** touching `pipeline/` or `schema/` (`test.yml`), and locally with `pytest` |
+| **Unit tests** (pytest, no network) | Per-symbol rolling windows (no cross-coin bleed), returns/drawdown vs hand-computed values. **No leakage:** next-day target, train dates < test dates, editing future rows can't change past predictions. Sharpe/Sortino/MDD on known series. Intraday → daily candle aggregation on UTC boundaries. Kraken symbol aliases (XBT→BTC, XDG→DOGE) and the stablecoin filter. News dedupe, coin tagging, fetch cursor. Lexicon overrides and VADER + HF averaging (HF model faked). Gemini fallback and rejection of made-up numbers. Store upsert is idempotent. | **Every PR** and push to `main` (`test.yml`, a required check), and locally with `pytest` |
 | **Provider client tests** | One recorded response per endpoint in `tests/fixtures/`, replayed with `responses`. Covers parsing, CoinGecko's 401 range error, Kraken's `error` array, 429 backoff. | **Every PR**, part of the unit suite |
 | **Offline end-to-end** (`@pytest.mark.e2e`) | Recorded prices for 6 coins plus recorded CoinGecko/GNews responses run through snapshot, news, scoring, model, checks and export in a temp folder. Checks every `api/v1` file exists and passes the schema. | **Manual only**: `pytest -m e2e` locally, or the `manual-checks.yml` workflow's Run button |
 | **Live smoke test** (`@pytest.mark.live`) | Calls the real CoinGecko, Kraken and GNews APIs for 2 coins and checks the response shapes still match. A few calls per run. | **Manual only**: `pytest -m live` locally (keys from `.env`), or `manual-checks.yml` (keys from Actions secrets) |
@@ -553,7 +553,7 @@ your OK.
 
 **Phase 5: Automation and hosting**
 - `pipeline.yml` with the hourly and daily crons, secrets, and the force-pushed `data` branch.
-- `test.yml` for PR CI.
+- `test.yml` for PR CI: `pipeline` and `web` jobs on every PR, required by the `main` ruleset.
 - Enable GitHub Pages from the `data` branch (a repo setting you approve).
 - Done after one manual live smoke test, then a day of scheduled runs with no failures.
 
@@ -568,4 +568,4 @@ your OK.
 - Gemini in `summary.py` with the template fallback and number check, plus the summary card.
 
 **Phase 9: Cleanup**
-- Remove Cloudinary images and mock data, update the README, commit the lockfile.
+- Remove Cloudinary images and mock data, update the README. (The lockfile is already committed.)
