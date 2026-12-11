@@ -17,8 +17,8 @@
     --c-accent: 0 200 255;       /* cyan fills (#00C8FF) */
     --c-on-accent: 11 27 43;     /* text on cyan, 9:1 */
     --c-accent-fg: 0 112 158;    /* cyan-ish text/links on light, 5.3:1 */
-    --c-positive: 30 132 73;
-    --c-negative: 192 57 43;
+    --c-up: 30 132 73;
+    --c-down: 192 57 43;
     --c-neutral: 154 120 0;      /* text-safe amber */
     --c-neutral-fill: 241 196 15;
     --c-skeleton: 226 232 240;
@@ -37,8 +37,8 @@
     --c-accent: 0 200 255;
     --c-on-accent: 11 27 43;
     --c-accent-fg: 77 216 255;
-    --c-positive: 88 204 142;
-    --c-negative: 245 124 114;
+    --c-up: 88 204 142;
+    --c-down: 245 124 114;
     --c-neutral: 245 207 74;
     --c-neutral-fill: 245 207 74;
     --c-skeleton: 49 55 65;
@@ -51,17 +51,22 @@
     --c-accent: 161 161 170;
     --c-on-accent: 24 24 27;
     --c-accent-fg: 63 63 70;
-    --c-positive: 39 39 42;
-    --c-negative: 113 113 122;
+    --c-up: 39 39 42;
+    --c-down: 113 113 122;
     --c-neutral: 82 82 91;
     --c-neutral-fill: 161 161 170;
   }
   .dark[data-palette='grayscale'] {
     --c-accent-fg: 212 212 216;
-    --c-positive: 244 244 245;
-    --c-negative: 161 161 170;
+    --c-up: 244 244 245;
+    --c-down: 161 161 170;
     --c-neutral: 212 212 216;
   }
+
+  /* Rises and falls. Default: green up, red down. "Swap red and green" in Settings flips them
+     for visitors used to red meaning a rise (common in East Asian markets). */
+  :root { --c-positive: var(--c-up); --c-negative: var(--c-down); }
+  :root[data-updown='swapped'] { --c-positive: var(--c-down); --c-negative: var(--c-up); }
 
   body {
     @apply bg-canvas text-fg antialiased;

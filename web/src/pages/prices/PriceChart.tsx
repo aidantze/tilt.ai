@@ -111,7 +111,7 @@ function PriceChartCard({ data, hasCandles, expanded = false, onExpand, range, s
     if (!askTiltee({ prompt: 'Summarise this chart.', image, data: data7, source: title })) notify('TILT-ee isn’t available right now.');
   };
 
-  const btn = (on: boolean) => `px-2.5 py-1 first:rounded-l-md last:rounded-r-md ${on ? 'bg-accent text-on-accent font-semibold' : 'hover:bg-surface-2'}`;
+  const btn = (on: boolean) => `px-2.5 py-1 first:rounded-l-md last:rounded-r-md ${on ? 'bg-accent text-on-accent font-semibold hover:brightness-110' : 'hover:bg-surface-2'}`;
   return (
     <section ref={node} aria-label={`${data.symbol} price chart`} className={`bg-surface rounded-xl p-4 sm:p-5 ${expanded ? 'h-full flex flex-col' : 'border shadow-sm'}`}>
       <div className={`flex flex-wrap items-center justify-between gap-3 ${expanded ? 'pr-12' : ''}`}>

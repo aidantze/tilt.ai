@@ -64,7 +64,7 @@ export function FearGreedGauge({ config }: WidgetProps) {
   const option = useCallback((c: ChartColors) => ({
     series: [{
       type: 'gauge', min: 0, max: 100, startAngle: 200, endAngle: -20, radius: '95%', center: ['50%', '62%'],
-      axisLine: { lineStyle: { width: 14, color: [[0.25, c.negative], [0.475, '#E8915A'], [0.525, c.neutral], [0.75, '#7CC27C'], [1, c.positive]] } },
+      axisLine: { lineStyle: { width: 14, color: [[0.25, c.negative], [0.475, c.negativeSoft], [0.525, c.neutral], [0.75, c.positiveSoft], [1, c.positive]] } },
       pointer: { width: 4, length: '60%', itemStyle: { color: c.fg } },
       axisTick: { show: false }, splitLine: { show: false }, axisLabel: { show: false },
       anchor: { show: true, size: 10, itemStyle: { color: c.fg } },

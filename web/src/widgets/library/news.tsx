@@ -39,13 +39,13 @@ export function TopNews({ config, expanded }: WidgetProps) {
         <ul className="divide-y">
           {articles.map((a, i) => (
             <li key={a.id} className="py-2 first:pt-0">
-              <Link to={`/news/${a.id}`} className="group flex gap-3 items-start">
+              <Link to={`/news/${a.id}`} className="group/link flex gap-3 items-start">
                 {(i === 0 || expanded) && a.image_url && (
                   <img src={a.image_url} alt="" loading="lazy" className={`${i === 0 ? 'w-24 h-16' : 'w-16 h-11'} object-cover rounded-md shrink-0 bg-surface-2`}
                     onError={(e) => { e.currentTarget.style.display = 'none'; }} />
                 )}
                 <span className="min-w-0">
-                  <span className={`block font-semibold leading-snug group-hover:text-accent-fg group-hover:underline ${i === 0 ? 'text-base' : 'text-sm'}`}>{a.title}</span>
+                  <span className={`block font-semibold leading-snug group-hover/link:text-accent-fg group-hover/link:underline ${i === 0 ? 'text-base' : 'text-sm'}`}>{a.title}</span>
                   <span className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-muted">
                     <SentimentChip score={a.sentiment.compound} label={a.sentiment.label} />
                     <span>{a.source ?? 'Unknown source'}</span>

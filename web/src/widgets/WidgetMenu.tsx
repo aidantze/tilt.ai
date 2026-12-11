@@ -71,7 +71,7 @@ export default function WidgetMenu({ items, label, onOpenChange }: { items: Menu
               role="menuitem"
               tabIndex={-1}
               onClick={() => { set(false); item.onSelect(); }}
-              className={`w-full flex items-center gap-2.5 px-3 py-2 text-sm text-left hover:bg-surface-2 focus:bg-surface-2 focus:outline-none ${item.danger ? 'text-negative' : ''}`}
+              className={`w-full flex items-center gap-2.5 px-3 py-2 text-sm text-left hover:bg-surface-2 focus:bg-surface-2 focus:outline-none ${item.danger ? 'text-danger' : ''}`}
             >
               <span className="shrink-0 opacity-80" aria-hidden="true">{item.icon}</span>{item.label}
             </button>

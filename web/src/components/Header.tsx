@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { LogOut, Menu, Search, Settings, User, X } from 'lucide-react';
 import { useAuth } from '../app/auth';
 import { useTheme } from '../app/theme';
@@ -13,21 +13,31 @@ const LOGO_ON_DARK = 'https://res.cloudinary.com/dg6nuqapw/image/upload/v1754459
 const PUBLIC_LINKS = [
   { to: '/dashboard', label: 'Dashboard' },
   { to: '/news', label: 'News' },
-  { to: '/about', label: 'About' },
 ];
 const MEMBER_LINKS = [
   { to: '/dashboard', label: 'Dashboard' },
   { to: '/prices', label: 'Prices' },
   { to: '/strategies', label: 'Strategies' },
   { to: '/news', label: 'News' },
-  { to: '/about', label: 'About' },
 ];
+/** About and Contact only show on the home, About and Contact pages, keeping the app pages focused. */
+const INFO_LINKS = [
+  { to: '/about', label: 'About' },
+  { to: '/contact', label: 'Contact Us' },
+];
+const INFO_PAGES = ['/', '/about', '/contact'];
+
+export function navLinks(isLoggedIn: boolean, pathname: string) {
+  const base = isLoggedIn ? MEMBER_LINKS : PUBLIC_LINKS;
+  return INFO_PAGES.includes(pathname) ? [...base, ...INFO_LINKS] : base;
+}
 
 /** One header for every page: white when logged out, dark brand blue when logged in. */
 export default function Header() {
   const { isLoggedIn, user, logout } = useAuth();
   const { mode } = useTheme();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -51,7 +61,7 @@ export default function Header() {
   const handleLogout = () => { close(); logout(); navigate('/dashboard'); };
 
   const onDark = isLoggedIn;
-  const links = isLoggedIn ? MEMBER_LINKS : PUBLIC_LINKS;
+  const links = navLinks(isLoggedIn, pathname);
   const logo = onDark || mode === 'dark' ? LOGO_ON_DARK : LOGO_LIGHT;
   const linkClass = ({ isActive }: { isActive: boolean }) =>
     `transition-colors ${isActive
