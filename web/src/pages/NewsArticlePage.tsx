@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ExternalLink, Link2 } from 'lucide-react';
 import { formatAgo, useCoin, useCoinsIndex, useNewsIndex, type IndexArticle } from '../api';
 import ArticleCard from '../components/news/ArticleCard';
@@ -88,10 +88,16 @@ export default function NewsArticlePage() {
     try { await navigator.clipboard.writeText(window.location.href); notify('Link copied.'); } catch { notify('Your browser blocked copying.'); }
   };
 
+  // Back goes to wherever the reader came from (dashboard, prices, search…); opened directly,
+  // there is no earlier page in this tab, so it goes to the news page instead.
+  const navigate = useNavigate();
+  const location = useLocation();
+  const hasHistory = location.key !== 'default';
   const back = (
-    <Link to="/news" className="inline-flex items-center gap-1.5 text-sm font-medium text-muted hover:text-fg">
-      <ArrowLeft size={16} aria-hidden="true" /> All news
-    </Link>
+    <button type="button" onClick={() => (hasHistory ? navigate(-1) : navigate('/news'))}
+      className="inline-flex items-center gap-1.5 text-sm font-medium text-muted hover:text-fg">
+      <ArrowLeft size={16} aria-hidden="true" /> {hasHistory ? 'Back' : 'All news'}
+    </button>
   );
 
   if (isPending || (!articles && !isError)) {

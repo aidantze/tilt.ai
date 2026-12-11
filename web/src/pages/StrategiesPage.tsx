@@ -7,7 +7,7 @@ import DataFreshness from '../components/DataFreshness';
 import { num, pct, pctPlain, toneClass } from '../lib/format';
 import { articlesAbout } from '../lib/news';
 import WidgetPanel from '../widgets/WidgetPanel';
-import { STRATEGY_IDS, STRATEGY_NAMES, type StrategyId } from '../widgets/library/shared';
+import { STRATEGY_IDS, STRATEGY_NAMES, useStrategyColors, type StrategyId } from '../widgets/library/shared';
 
 const MODEL_RULE = 'It holds a coin for the next day when its forecast return is above zero, unless that coin’s news that day was negative.';
 const ABOUT: Record<StrategyId, string> = {
@@ -19,12 +19,16 @@ const ABOUT: Record<StrategyId, string> = {
 
 const isStrategy = (x: string | null): x is StrategyId => Boolean(x && (STRATEGY_IDS as readonly string[]).includes(x));
 
-function StrategyCard({ s, active, dim, onClick }: { s: Strategies['strategies'][number]; active: boolean; dim: boolean; onClick: () => void }) {
+function StrategyCard({ s, color, active, dim, onClick }: { s: Strategies['strategies'][number]; color: string; active: boolean; dim: boolean; onClick: () => void }) {
   return (
     <button type="button" onClick={onClick} aria-pressed={active}
+      style={active ? { borderColor: color, boxShadow: `0 0 0 3px ${color}55` } : undefined}
       className={`text-left rounded-xl border p-4 transition bg-surface shadow-sm hover:shadow-md focus-visible:ring-2 focus-visible:ring-accent
-        ${active ? 'border-accent ring-2 ring-accent/40' : ''} ${dim ? 'opacity-55 hover:opacity-100' : ''}`}>
-      <p className="text-sm font-semibold">{STRATEGY_NAMES[s.id]}</p>
+        ${dim ? 'opacity-55 hover:opacity-100' : ''}`}>
+      <p className="flex items-center gap-2 text-sm font-semibold">
+        <span className="h-2.5 w-2.5 rounded-full shrink-0" style={{ backgroundColor: color }} aria-hidden="true" />
+        {STRATEGY_NAMES[s.id]}
+      </p>
       <p className={`mt-1 text-2xl font-extrabold tabular-nums ${toneClass(s.metrics.total_return)}`}>{pct(s.metrics.total_return)}</p>
       <p className="mt-1 text-xs text-muted tabular-nums">Sharpe {num(s.metrics.sharpe)} · Max drawdown {pctPlain(s.metrics.max_drawdown)}</p>
     </button>
@@ -60,6 +64,7 @@ export default function StrategiesPage() {
   const highlight = isStrategy(raw) ? raw : undefined;
   const { data, isPending, isError } = useStrategies();
   const config = useMemo(() => ({ highlight }), [highlight]);
+  const colors = useStrategyColors();
   const toggle = (id: StrategyId) => setParams(highlight === id ? {} : { highlight: id }, { replace: true });
 
   return (
@@ -88,11 +93,11 @@ export default function StrategiesPage() {
         <>
           <div role="group" aria-label="Highlight a strategy" className="grid gap-4 grid-cols-2 lg:grid-cols-4">
             {data.strategies.map((s) => (
-              <StrategyCard key={s.id} s={s} active={highlight === s.id} dim={Boolean(highlight && highlight !== s.id)} onClick={() => toggle(s.id)} />
+              <StrategyCard key={s.id} s={s} color={colors[s.id]} active={highlight === s.id} dim={Boolean(highlight && highlight !== s.id)} onClick={() => toggle(s.id)} />
             ))}
           </div>
           <p className="mt-3 text-xs text-muted" aria-live="polite">
-            {highlight ? <><span className="font-semibold text-fg">{STRATEGY_NAMES[highlight]}.</span> {ABOUT[highlight]}</>
+            {highlight ? <><span className="font-semibold" style={{ color: colors[highlight] }}>{STRATEGY_NAMES[highlight]}.</span> {ABOUT[highlight]}</>
               : `Tested on ${data.test_window.from} to ${data.test_window.to} after training on earlier data, with ${data.cost_bps} bps cost per trade.`}
           </p>
 

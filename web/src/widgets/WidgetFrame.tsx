@@ -6,7 +6,7 @@ import { useAuth } from '../app/auth';
 import { askTiltee } from '../lib/tiltee';
 import { widgetTitle } from './catalog';
 import { WidgetExportContext, type WidgetExport } from './exportContext';
-import { copyCsv, downloadCsv, downloadPng, widgetPng } from './exporters';
+import { copyCsv, downloadCsv, downloadPng, widgetImageForAi } from './exporters';
 import SettingPicker from './SettingPicker';
 import WidgetMenu from './WidgetMenu';
 import type { WidgetConfig, WidgetDef } from './types';
@@ -61,9 +61,9 @@ export default function WidgetFrame({ def, config, onConfigChange, editMode = fa
   const ask = async () => {
     if (!isLoggedIn) { notify('Log in to ask TILT-ee about this widget.'); return; }
     let image: string | undefined;
-    try { image = node.current ? await widgetPng(node.current) : undefined; } catch { image = undefined; }
+    try { image = node.current ? await widgetImageForAi(node.current) : undefined; } catch { image = undefined; }
     const sent = askTiltee({ prompt: 'Summarise this widget.', image, data: exportData.current.json ?? null, source: title });
-    if (!sent) notify('TILT-ee is arriving in the next update.');
+    if (!sent) notify('TILT-ee isn’t available right now.');
   };
 
   const items = [
@@ -103,7 +103,7 @@ export default function WidgetFrame({ def, config, onConfigChange, editMode = fa
           <X size={15} aria-hidden="true" />
         </button>
       )}
-      <header className="flex items-center gap-2 px-4 pt-3 pb-1">
+      <header className={`flex items-center gap-2 px-4 pt-3 pb-1 ${expanded ? 'pr-14' : ''}`}>
         <h3 className="flex-1 min-w-0 truncate text-sm font-semibold" title={title}>{onConfigChange && def.setting && !editMode ? def.title : title}</h3>
         {onConfigChange && !editMode && <span className="no-drag"><SettingPicker def={def} config={config} onChange={onConfigChange} label={def.title} /></span>}
         {!editMode && <span className="no-drag"><WidgetMenu items={items} label={title} onOpenChange={setMenuOpen} /></span>}

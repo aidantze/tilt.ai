@@ -14,5 +14,5 @@ export default defineConfig({
         },
         chunkSizeWarningLimit: 750, // ECharts (~230 KB gzipped) until PR 9 lazy-loads it
     },
-    test: { environment: 'node', include: ['src/**/*.test.{ts,tsx}'] },
+    test: { environment: 'node', include: ['src/**/*.test.{ts,tsx}', 'netlify/**/*.test.ts'] },
 });

@@ -16,9 +16,10 @@ const ThemeContext = createContext<ThemeState | null>(null);
 function readTheme(): { mode: Mode; palette: Palette } {
   try {
     const t = JSON.parse(localStorage.getItem(THEME_KEY) || '{}');
-    return { mode: t.mode === 'dark' ? 'dark' : 'light', palette: t.palette === 'grayscale' ? 'grayscale' : 'default' };
+    // Dark unless the visitor has chosen light.
+    return { mode: t.mode === 'light' ? 'light' : 'dark', palette: t.palette === 'grayscale' ? 'grayscale' : 'default' };
   } catch {
-    return { mode: 'light', palette: 'default' };
+    return { mode: 'dark', palette: 'default' };
   }
 }
 

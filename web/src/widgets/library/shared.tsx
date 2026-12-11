@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import { useTheme } from '../../app/theme';
+import { seriesColors } from '../../components/charts/chartTheme';
 import { AlertCircle } from 'lucide-react';
 import Chart from '../../components/charts/Chart';
 import type { ChartColors } from '../../components/charts/chartTheme';
@@ -60,3 +62,10 @@ export type StrategyId = (typeof STRATEGY_IDS)[number];
 export const STRATEGY_NAMES: Record<StrategyId, string> = {
   EW: 'Equal weight', OLS: 'Linear (OLS)', RIDGE: 'Ridge', GBR: 'Gradient boosting',
 };
+
+/** Each strategy's chart colour in the current theme (charts colour series in STRATEGY_IDS order). */
+export function useStrategyColors(): Record<StrategyId, string> {
+  const { mode, palette } = useTheme();
+  const colors = seriesColors(mode === 'dark', palette === 'grayscale');
+  return Object.fromEntries(STRATEGY_IDS.map((id, i) => [id, colors[i % colors.length]])) as Record<StrategyId, string>;
+}

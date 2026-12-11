@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useMeta, formatAgo, isStale } from '../api';
 
-/** "Updated 12 min ago" with a warning when the pipeline hasn't published for a while. */
+/** "Data updated 2 h ago" with a warning when the pipeline hasn't published for a while. */
 export default function DataFreshness({ onDark = false }: { onDark?: boolean }) {
   const { data, isPending, isError } = useMeta();
   const [now, setNow] = useState(() => new Date());
@@ -28,7 +28,7 @@ export default function DataFreshness({ onDark = false }: { onDark?: boolean }) 
       title={`Last pipeline run: ${new Date(data.generated_at).toLocaleString()} (${data.job})`}
     >
       <span className={`h-2 w-2 rounded-full ${stale ? 'bg-neutral-fill' : 'bg-positive'}`} aria-hidden="true" />
-      {stale ? `Data may be out of date · updated ${ago}` : `Updated ${ago}`}
+      {stale ? `Data updated ${ago} · may be out of date` : `Data updated ${ago}`}
     </span>
   );
 }

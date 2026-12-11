@@ -37,6 +37,8 @@ jobs:
       GNEWS_API_KEY: ${{ secrets.GNEWS_API_KEY }}
       HF_TOKEN: ${{ secrets.HF_TOKEN }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      # Daily Gemini summary: off until the repository variable TILT_GEMINI_SUMMARY is set to 1.
+      TILT_GEMINI_SUMMARY: ${{ vars.TILT_GEMINI_SUMMARY }}
       HF_HUB_DISABLE_TELEMETRY: "1"
       PYTHONUNBUFFERED: "1"
     steps:

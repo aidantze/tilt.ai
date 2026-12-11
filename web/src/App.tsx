@@ -4,6 +4,7 @@ import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-do
 import Header from './components/Header';
 import Footer from './components/Footer';
 import PrototypeBanner from './components/PrototypeBanner';
+import TilteeChat from './components/tiltee/TilteeChat';
 import { RequireAuth } from './app/RequireAuth';
 
 import LandingPage from './pages/LandingPage';
@@ -58,6 +59,7 @@ export default function App() {
         </Routes>
       </main>
       <Footer />
+      <TilteeChat />
     </div>
   );
 }

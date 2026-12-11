@@ -18,7 +18,7 @@ from pathlib import Path
 
 import requests
 
-from . import checks, export, ingest, process
+from . import checks, export, ingest, process, summary
 from .config import Settings, load_settings
 from .sources import CoinGeckoClient, GNewsClient, KrakenClient, SourceError
 from .store import Store
@@ -60,8 +60,19 @@ def publish(store: Store, settings: Settings, job: str, step_warnings: list[str]
         for e in result.errors:
             log.error("check failed: %s", e)
         return 1
+    state = store.read_state()
+    before = state.get(summary.STATE_KEY)
+
+    def summarise(template: dict, market: dict, news: list[dict]) -> dict:
+        return summary.choose(template, market, news, state, enabled=settings.gemini_summary,
+                              api_key=settings.gemini_api_key, model=settings.gemini_model,
+                              now=datetime.now(timezone.utc),
+                              validate=lambda d: export.validate({"summary.json": d}))
+
     meta = export.export(store, settings.out_dir, job=job,
-                         warnings=step_warnings + result.warnings)
+                         warnings=step_warnings + result.warnings, summarise=summarise)
+    if state.get(summary.STATE_KEY) != before:
+        store.write_state(state)
     log.info("exported %d files to %s", len(meta["files"]) + 1, settings.out_dir / export.API_PATH)
     return 0
 

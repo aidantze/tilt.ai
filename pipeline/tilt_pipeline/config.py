@@ -20,6 +20,10 @@ class Settings:
     store_dir: Path
     top_n: int
     out_dir: Path = PIPELINE_DIR / "data" / "site"
+    # Daily Gemini summary: off unless TILT_GEMINI_SUMMARY=1 (needs a free-tier key: a
+    # project with billing enabled is charged for every call).
+    gemini_summary: bool = False
+    gemini_model: str = "gemini-2.5-flash"
 
     def __repr__(self) -> str:  # never print secrets
         return f"Settings(store_dir={self.store_dir!s}, out_dir={self.out_dir!s}, top_n={self.top_n})"
@@ -46,4 +50,6 @@ def load_settings(env_file: Path | None = DEFAULT_ENV_FILE) -> Settings:
         store_dir=store_dir,
         top_n=int(os.getenv("TILT_TOP_N", "50")),
         out_dir=out_dir,
+        gemini_summary=os.getenv("TILT_GEMINI_SUMMARY", "").strip().lower() in ("1", "true", "yes"),
+        gemini_model=os.getenv("GEMINI_MODEL", "").strip() or "gemini-2.5-flash",
     )
