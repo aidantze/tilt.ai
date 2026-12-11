@@ -1,0 +1,39 @@
+{
+  "information": {"realTimeArticles": {"message": "On the Free plan, articles arrive with a 12-hour delay."}},
+  "totalArticles": 2481,
+  "articles": [
+    {
+      "id": "fixture00000000000000000000000001",
+      "title": "Bitcoin climbs as ETF inflows return",
+      "description": "Spot bitcoin ETFs recorded a third day of net inflows, lifting the price.",
+      "content": "Spot bitcoin ETFs recorded a third day of net inflows on Wednesday... [1862 chars]",
+      "url": "https://example.com/markets/bitcoin-etf-inflows?utm_source=gnews&ref=home",
+      "image": "https://example.com/img/btc.jpg",
+      "publishedAt": "2026-12-10T08:15:00Z",
+      "lang": "en",
+      "source": {"id": "fixturesource01", "name": "Example News", "url": "https://example.com", "country": "us"}
+    },
+    {
+      "id": "fixture00000000000000000000000002",
+      "title": "Regulators publish new stablecoin guidance",
+      "description": "The guidance sets reserve and disclosure rules for dollar-backed tokens.",
+      "content": null,
+      "url": "https://news.example.org/policy/stablecoin-guidance/",
+      "image": null,
+      "publishedAt": "2026-12-10T06:40:00Z",
+      "lang": "en",
+      "source": {"id": "fixturesource02", "name": "Example Policy", "url": "https://news.example.org", "country": "gb"}
+    },
+    {
+      "id": "fixture00000000000000000000000003",
+      "title": "",
+      "description": "An article with no title should be skipped.",
+      "content": null,
+      "url": "https://example.com/untitled",
+      "image": null,
+      "publishedAt": "2026-12-10T05:00:00Z",
+      "lang": "en",
+      "source": {"id": "fixturesource01", "name": "Example News", "url": "https://example.com", "country": "us"}
+    }
+  ]
+}
