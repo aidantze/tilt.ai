@@ -175,6 +175,14 @@ One workflow, two cron triggers, plus a manual trigger:
 | `workflow_dispatch` | manual | Either job, plus `--backfill` for first load. | Bootstrap, debugging. |
 
 - `concurrency: pipeline` so runs never overlap.
+- **Backup scheduler.** GitHub's cron is best-effort and in practice can skip scheduled runs
+  for hours, so two Netlify scheduled functions (`web/netlify/functions/pipeline-hourly.mts`
+  and `pipeline-daily.mts`, same times) also start the workflow via `workflow_dispatch`
+  with `auto: true`, using the Netlify variable `PIPELINE_DISPATCH_TOKEN` (fine-grained
+  token, this repo only, Actions read/write). Every automatic run first checks the published
+  `meta.json` (`pipeline/scripts/should_run.py`): an hourly run skips if data is under 40 min
+  old, a daily run skips if a daily already ran that UTC day. So either scheduler alone
+  keeps the site fresh, and both together don't double the API calls. Manual runs never skip.
 - Each run takes about 2–4 min (most of it installing dependencies and the cached sentiment
   model). On a public repo the minutes are free.
 - `COINGECKO_DEMO_API_KEY`, `GNEWS_API_KEY`, `HF_TOKEN` (optional, faster model download)
