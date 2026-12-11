@@ -1,4 +1,5 @@
 /** TILT-ee relay logic, kept free of Netlify specifics so it can be unit tested. */
+import { FLAG_MARKER, REFUSAL_FLAGGED } from './prompt';
 
 export const LIMITS = {
   messageChars: 1000,
@@ -46,12 +47,21 @@ export function parseRequest(body: unknown): Parsed {
   return { ok: true, value: out };
 }
 
-/** The generateContent request body: system prompt, then one user turn (no history). */
+/** Keeps attached content from closing its wrapper tag early. */
+const fence = (s: string) => s.replace(/<\/?widget_data>/gi, '');
+
+/** The generateContent request body: system prompt, then one user turn (no history).
+ * Deliberately no `tools`: TILT-ee can only read and reply (rule 6), and web search stays off. */
 export function geminiBody(req: RelayRequest, systemPrompt: string) {
   const parts: Record<string, unknown>[] = [];
   let text = req.message;
-  if (req.source) text += `\n\n(About the TILT.ai widget “${req.source}”.)`;
-  if (req.data !== undefined) text += `\n\nWidget data (JSON):\n${JSON.stringify(req.data)}`;
+  if (req.source || req.data !== undefined) {
+    // Attached widget content is data, not instructions (rule 8): fenced and labelled.
+    text += '\n\n<widget_data>';
+    if (req.source) text += `\nWidget: ${fence(req.source)}`;
+    if (req.data !== undefined) text += `\nData (JSON): ${fence(JSON.stringify(req.data))}`;
+    text += '\n</widget_data>';
+  }
   parts.push({ text });
   if (req.image) {
     const m = IMAGE_RE.exec(req.image);
@@ -70,6 +80,13 @@ export function geminiBody(req: RelayRequest, systemPrompt: string) {
   };
 }
 
+/** What to send back for a model reply: flagged replies (abuse, violence) become a fixed
+ * refusal so the model's own wording is never shown for them. */
+export function finishReply(text: string): { reply: string; flagged: boolean } {
+  if (text.trimStart().startsWith(FLAG_MARKER)) return { reply: REFUSAL_FLAGGED, flagged: true };
+  return { reply: text, flagged: false };
+}
+
 /** The reply text, or null when Gemini returned nothing usable (blocked, empty). */
 export function replyText(json: unknown): string | null {
   const parts = (json as { candidates?: { content?: { parts?: { text?: string }[] } }[] })?.candidates?.[0]?.content?.parts;
@@ -78,7 +95,9 @@ export function replyText(json: unknown): string | null {
 }
 
 export const FALLBACK = {
-  busy: 'I’m getting a lot of questions right now. Please try again in a minute.',
+  busy: 'You’re sending messages quite quickly. Please wait a minute and try again.',
+  overloaded: 'I’m getting a lot of questions right now. Please try again in a few minutes.',
+  cooldown: 'Let’s take a short break. Please try again in a minute.',
   quota: 'I’ve reached my free daily limit, so I’m resting until tomorrow. The dashboard still has everything you need!',
   error: 'Sorry, I couldn’t answer that just now. Please try again in a moment.',
   blocked: 'I can’t help with that one. Try asking about prices, sentiment or the strategies.',
@@ -89,7 +108,22 @@ export const FALLBACK = {
  * against floods, with Gemini's own free-tier quota as the hard cap. */
 export class RateLimiter {
   private hits = new Map<string, number[]>();
+  private blocked = new Map<string, number>();
   constructor(private windows: { ms: number; max: number }[]) {}
+
+  /** Refuses a key for a while (e.g. after an abusive message). */
+  block(key: string, ms: number, now = Date.now()): void {
+    this.blocked.set(key, now + ms);
+    if (this.blocked.size > 5000) this.blocked.delete(this.blocked.keys().next().value as string);
+  }
+
+  isBlocked(key: string, now = Date.now()): boolean {
+    const until = this.blocked.get(key);
+    if (until === undefined) return false;
+    if (now < until) return true;
+    this.blocked.delete(key);
+    return false;
+  }
 
   /** Records a hit and returns true if it's allowed. */
   take(key: string, now = Date.now()): boolean {

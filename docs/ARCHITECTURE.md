@@ -279,9 +279,14 @@ Page by page:
   `/api/tiltee`, a Netlify Function (`web/netlify/functions/tiltee.mts`), which calls Gemini
   with the key kept in Netlify's environment. No history is sent or stored.
 - Guards: same-site origin only, size caps (1,000 characters, 1.5 MB image, 8 KB data),
-  per-IP limits (6 a minute, 80 a day, per function instance), a 20 s timeout, and friendly
-  fallback replies when Gemini's free quota is used up.
-- The system prompt lives in `web/netlify/tiltee/prompt.ts` for the owner to edit.
+  per-visitor limits (6 a minute, 30 an hour, 80 a day) and a site-wide ceiling (30 a
+  minute, 600 a day), both per function instance; a one-minute pause after an abusive
+  message; a 20 s timeout; friendly fallbacks when Gemini's free quota is used up. The chat
+  also spaces messages (3 s) and blocks instant repeats.
+- Read and reply only: no tools are given to Gemini, and attached widget data is fenced as
+  untrusted data. Web search is off (it would need Google's search-suggestion display).
+- The system prompt (context about TILT.ai plus the rules) lives in
+  `web/netlify/tiltee/prompt.ts`: the one place to change TILT-ee's behaviour.
 - Cost: a call uses a tiny fraction of the Netlify Free plan's 300 monthly credits. If the
   credits ever ran out, Netlify pauses the site for the rest of the month; it never bills.
 

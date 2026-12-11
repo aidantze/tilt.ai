@@ -28,7 +28,7 @@ export default function DataFreshness({ onDark = false }: { onDark?: boolean }) 
       title={`Last pipeline run: ${new Date(data.generated_at).toLocaleString()} (${data.job})`}
     >
       <span className={`h-2 w-2 rounded-full ${stale ? 'bg-neutral-fill' : 'bg-positive'}`} aria-hidden="true" />
-      {stale ? `Data updated ${ago} · may be out of date` : `Data updated ${ago}`}
+      Data updated {ago}
     </span>
   );
 }

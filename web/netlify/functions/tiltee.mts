@@ -1,15 +1,32 @@
 /**
  * TILT-ee relay: the browser posts one message here and this calls Gemini with the key kept
  * server-side (Netlify environment variable GEMINI_API_KEY). No history is kept.
- * Free-plan guards: same-site origin only, size caps, per-IP rate limits, short timeout,
- * and friendly fallback replies when Gemini's free quota is used up.
+ *
+ * Code-side guards that back up the rules in ../tiltee/prompt.ts:
+ * - same-site origin only; POST only; size caps (core.parseRequest)
+ * - rate limits per visitor and for the whole site (rule 10, and to protect the free quota
+ *   from floods or distributed spam); a one-minute cool-down after a flagged message (rule 5)
+ * - flagged replies are swapped for a fixed refusal and logged, without the message text
+ * - no tools are sent to Gemini, so it can only read and reply (rule 6)
+ * - attached widget data is fenced as untrusted data (rule 8)
+ * - short timeout and friendly fallbacks when Gemini's free quota is used up
  */
-import { FALLBACK, geminiBody, originAllowed, parseRequest, RateLimiter, replyText } from '../tiltee/core';
-import { SYSTEM_PROMPT } from '../tiltee/prompt';
+import { FALLBACK, finishReply, geminiBody, originAllowed, parseRequest, RateLimiter, replyText } from '../tiltee/core';
+import { systemPrompt } from '../tiltee/prompt';
 
 declare const process: { env: Record<string, string | undefined> };
 
-const limiter = new RateLimiter([{ ms: 60_000, max: 6 }, { ms: 86_400_000, max: 80 }]);
+/** Live web search (Gemini's Google Search tool) stays off. Turning it on would need the
+ * "Search suggestions" display that Google's grounding terms require in the chat UI. */
+const WEB_SEARCH = false;
+const SYSTEM_PROMPT = systemPrompt({ webSearch: WEB_SEARCH });
+
+/** Per visitor (IP), per function instance. */
+const perVisitor = new RateLimiter([{ ms: 60_000, max: 6 }, { ms: 3_600_000, max: 30 }, { ms: 86_400_000, max: 80 }]);
+/** Whole site, per function instance: a ceiling against many visitors (or IPs) at once. */
+const perSite = new RateLimiter([{ ms: 60_000, max: 30 }, { ms: 86_400_000, max: 600 }]);
+const FLAG_COOLDOWN_MS = 60_000;
+
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 
@@ -22,9 +39,10 @@ export default async (req: Request, context: { ip?: string }) => {
   const key = env.GEMINI_API_KEY;
   if (!key) return json({ reply: FALLBACK.offline, fallback: true }, 503);
 
-  if (!limiter.take(context.ip ?? req.headers.get('x-nf-client-connection-ip') ?? 'unknown')) {
-    return json({ reply: FALLBACK.busy, fallback: true }, 429);
-  }
+  const ip = context.ip ?? req.headers.get('x-nf-client-connection-ip') ?? 'unknown';
+  if (perVisitor.isBlocked(ip)) return json({ reply: FALLBACK.cooldown, fallback: true }, 429);
+  if (!perVisitor.take(ip)) return json({ reply: FALLBACK.busy, fallback: true }, 429);
+  if (!perSite.take('site')) return json({ reply: FALLBACK.overloaded, fallback: true }, 429);
 
   let body: unknown;
   try { body = await req.json(); } catch { return json({ error: 'Expected JSON.' }, 400); }
@@ -43,13 +61,20 @@ export default async (req: Request, context: { ip?: string }) => {
     });
     if (res.status === 429) return json({ reply: FALLBACK.quota, fallback: true });
     if (!res.ok) {
-      console.warn('gemini status', res.status);
+      console.warn('tiltee: gemini status', res.status);
       return json({ reply: FALLBACK.error, fallback: true });
     }
     const text = replyText(await res.json());
-    return json(text ? { reply: text } : { reply: FALLBACK.blocked, fallback: true });
+    if (!text) return json({ reply: FALLBACK.blocked, fallback: true });
+    const out = finishReply(text);
+    if (out.flagged) {
+      perVisitor.block(ip, FLAG_COOLDOWN_MS);
+      console.warn('tiltee: flagged message (abusive or violent); visitor paused for 60 s');
+      return json({ reply: out.reply, flagged: true, fallback: true });
+    }
+    return json({ reply: out.reply });
   } catch (err) {
-    console.warn('gemini call failed', (err as Error).name);
+    console.warn('tiltee: gemini call failed', (err as Error).name);
     return json({ reply: FALLBACK.error, fallback: true });
   } finally {
     clearTimeout(timer);

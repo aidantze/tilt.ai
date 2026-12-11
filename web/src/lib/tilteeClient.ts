@@ -8,7 +8,7 @@ export const WELCOME =
 
 export const UNREACHABLE = 'I can’t be reached right now. Please try again in a little while.';
 
-export async function sendToTiltee(req: TilteeRequest, signal?: AbortSignal): Promise<{ reply: string; fallback: boolean }> {
+export async function sendToTiltee(req: TilteeRequest, signal?: AbortSignal): Promise<{ reply: string; fallback: boolean; flagged?: boolean }> {
   let res: Response;
   try {
     res = await fetch('/api/tiltee', {
@@ -21,9 +21,9 @@ export async function sendToTiltee(req: TilteeRequest, signal?: AbortSignal): Pr
     if ((err as Error).name === 'AbortError') throw err;
     return { reply: UNREACHABLE, fallback: true };
   }
-  let body: { reply?: string; error?: string; fallback?: boolean } = {};
+  let body: { reply?: string; error?: string; fallback?: boolean; flagged?: boolean } = {};
   try { body = await res.json(); } catch { /* not JSON, e.g. the dev server's 404 page */ }
-  if (body.reply) return { reply: body.reply, fallback: Boolean(body.fallback) };
+  if (body.reply) return { reply: body.reply, fallback: Boolean(body.fallback), ...(body.flagged ? { flagged: true } : {}) };
   if (body.error) return { reply: body.error, fallback: true };
   return { reply: UNREACHABLE, fallback: true };
 }
@@ -48,4 +48,16 @@ export function toBlocks(text: string): Block[] {
 }
 export function boldSpans(text: string): { text: string; bold: boolean }[] {
   return text.split(/(\*\*[^*]+\*\*)/).filter(Boolean).map((t) => (t.startsWith('**') && t.endsWith('**') && t.length > 4 ? { text: t.slice(2, -2), bold: true } : { text: t, bold: false }));
+}
+
+/** Client-side pacing (the relay enforces the real limits): a short gap between messages,
+ * no repeating the same message straight away, and a pause after a flagged message. */
+export const PACE = { minGapMs: 3000, repeatWindowMs: 30_000, flaggedPauseMs: 60_000 };
+
+export function paceCheck(text: string, last: { text: string; at: number } | null, pausedUntil: number, now = Date.now()): string | null {
+  if (now < pausedUntil) return 'Chat is paused for a minute. Please try again shortly.';
+  if (!last) return null;
+  if (now - last.at < PACE.minGapMs) return 'Please wait a moment before sending another message.';
+  if (now - last.at < PACE.repeatWindowMs && last.text.trim().toLowerCase() === text.trim().toLowerCase()) return 'You just asked that. Try rephrasing, or wait a little.';
+  return null;
 }

@@ -3,7 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { Send, X } from 'lucide-react';
 import { useAuth } from '../../app/auth';
 import { registerTiltee, type TilteeRequest } from '../../lib/tiltee';
-import { boldSpans, sendToTiltee, toBlocks, WELCOME } from '../../lib/tilteeClient';
+import { boldSpans, PACE, paceCheck, sendToTiltee, toBlocks, WELCOME } from '../../lib/tilteeClient';
 import TiltBird from '../TiltBird';
 
 interface Msg { id: number; from: 'user' | 'tiltee'; text: string; image?: string; source?: string; fallback?: boolean }
@@ -41,6 +41,9 @@ export default function TilteeChat() {
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState(false);
   const seq = useRef(1);
+  const last = useRef<{ text: string; at: number } | null>(null);
+  const pausedUntil = useRef(0);
+  const [notice, setNotice] = useState<string | null>(null);
   const list = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -49,10 +52,15 @@ export default function TilteeChat() {
 
   const send = useCallback(async (req: TilteeRequest) => {
     if (busy) return;
+    const blocked = paceCheck(req.prompt + (req.source ?? ''), last.current, pausedUntil.current);
+    if (blocked) { setNotice(blocked); return; }
+    setNotice(null);
+    last.current = { text: req.prompt + (req.source ?? ''), at: Date.now() };
     setMsgs((m) => [...m, { id: seq.current++, from: 'user', text: req.prompt, image: req.image, source: req.source }]);
     setBusy(true);
     try {
-      const { reply, fallback } = await sendToTiltee(req);
+      const { reply, fallback, flagged } = await sendToTiltee(req);
+      if (flagged) pausedUntil.current = Date.now() + PACE.flaggedPauseMs;
       setMsgs((m) => [...m, { id: seq.current++, from: 'tiltee', text: reply, fallback }]);
     } finally {
       setBusy(false);
@@ -74,6 +82,8 @@ export default function TilteeChat() {
   const submit = () => {
     const text = draft.trim();
     if (!text || busy) return;
+    const blocked = paceCheck(text, last.current, pausedUntil.current);
+    if (blocked) { setNotice(blocked); return; }
     setDraft('');
     void send({ prompt: text });
   };
@@ -114,6 +124,7 @@ export default function TilteeChat() {
             )))}
             {busy && <Typing />}
           </div>
+          {notice && <p role="status" className="px-3 pt-2 text-xs text-negative">{notice}</p>}
           <form onSubmit={(e) => { e.preventDefault(); submit(); }} className="flex items-end gap-2 border-t p-3">
             <label htmlFor={`${panelId}-input`} className="sr-only">Message TILT-ee</label>
             <textarea

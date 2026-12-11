@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { boldSpans, sendToTiltee, toBlocks, UNREACHABLE } from './tilteeClient';
+import { boldSpans, PACE, paceCheck, sendToTiltee, toBlocks, UNREACHABLE } from './tilteeClient';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -27,4 +27,19 @@ it('falls back to a friendly line when the relay is missing or down', async () =
   expect(await sendToTiltee({ prompt: 'x' })).toEqual({ reply: UNREACHABLE, fallback: true });
   vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('network'); }));
   expect((await sendToTiltee({ prompt: 'x' })).fallback).toBe(true);
+});
+
+it('passes the flagged marker through', async () => {
+  vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ reply: 'No.', flagged: true, fallback: true }))));
+  expect(await sendToTiltee({ prompt: 'x' })).toEqual({ reply: 'No.', fallback: true, flagged: true });
+});
+
+it('paceCheck spaces messages, blocks quick repeats and honours a pause', () => {
+  expect(paceCheck('hi', null, 0, 1000)).toBeNull();
+  const last = { text: 'Hi', at: 10_000 };
+  expect(paceCheck('other', last, 0, 10_000 + PACE.minGapMs - 1)).toMatch(/wait a moment/);
+  expect(paceCheck('hi ', last, 0, 10_000 + PACE.minGapMs + 1)).toMatch(/just asked/);
+  expect(paceCheck('other', last, 0, 10_000 + PACE.minGapMs + 1)).toBeNull();
+  expect(paceCheck('hi', last, 0, 10_000 + PACE.repeatWindowMs + 1)).toBeNull();
+  expect(paceCheck('other', null, 50_000, 40_000)).toMatch(/paused/);
 });
