@@ -5,17 +5,25 @@
   <meta charset="utf-8" />
   <link rel="icon" href="/tilt.ai_logo.png" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#000000" />
+  <meta name="theme-color" content="#1A2B43" />
   <meta name="description" content="TILT.ai - Navigate Crypto with Clarity" />
   <link rel="apple-touch-icon" href="/logo192.png" />
   <link rel="manifest" href="/manifest.json" />
   <title>TILT.ai</title>
+  <script>
+    // Apply the saved theme before first paint so dark mode never flashes white.
+    try {
+      var t = JSON.parse(localStorage.getItem('tilt-theme') || '{}');
+      if (t.mode === 'dark') document.documentElement.classList.add('dark');
+      if (t.palette === 'grayscale') document.documentElement.setAttribute('data-palette', 'grayscale');
+    } catch (e) {}
+  </script>
 </head>
 
 <body>
   <noscript>You need to enable JavaScript to run this app.</noscript>
   <div id="root"></div>
-  <script type="module" src="/src/main.jsx"></script>
+  <script type="module" src="/src/main.tsx"></script>
 </body>
 
 </html>

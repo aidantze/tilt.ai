@@ -10,11 +10,11 @@ const NewsListPreview = ({ title, articles }) => {
                     <Link
                         to={ `/dashboard/news/${ article.id }` }
                         key={ article.id }
-                        className="block bg-white p-4 rounded-lg shadow hover:shadow-md transition-shadow"
+                        className="block bg-surface p-4 rounded-lg shadow hover:shadow-md transition-shadow"
                     >
                         <h3 className="font-semibold text-dark-text">{ article.title }</h3>
                         <p className="text-sm text-dark-text/70 mt-1">{ article.snippet }</p>
-                        <div className="flex items-center justify-between mt-3 text-xs text-gray-500">
+                        <div className="flex items-center justify-between mt-3 text-xs text-muted">
                             <span>{ article.date } · { article.source }</span>
                             <span className={ `font-bold ${ article.sentiment === 'Positive' ? 'text-sentiment-positive' :
                                     article.sentiment === 'Negative' ? 'text-sentiment-negative' : 'text-sentiment-neutral'

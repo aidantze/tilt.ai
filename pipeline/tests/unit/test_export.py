@@ -42,7 +42,7 @@ def test_export_writes_valid_files_and_meta(store, tmp_path):
     idx = json.loads((api / "coins/index.json").read_text())["coins"]
     assert [c["price_source"] for c in idx] == ["kraken", "coingecko"]
     assert not any(p.name.startswith(".v1-") for p in api.parent.iterdir())
-    assert meta["next_run_estimate"] == "2026-11-30T06:07:00Z"
+    assert meta["next_run_estimate"] == "2026-11-30T06:23:00Z"
     assert "Data provided by CoinGecko" in meta["attribution"][0]
 
 

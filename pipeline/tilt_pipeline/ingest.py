@@ -170,7 +170,7 @@ def update_daily_candles(store: Store, clients: Clients, universe: pd.DataFrame,
     """Daily: add the latest completed UTC day for every coin.
 
     Kraken coins get Kraken's candle. Others get CoinGecko 4-hour candles aggregated
-    to the day, with volume from the run's market snapshot (24h volume at ~00:20 UTC).
+    to the day, with volume from the run's market snapshot (24h volume at ~00:41 UTC).
     """
     today = today or utcnow()
     since = today - timedelta(days=4)

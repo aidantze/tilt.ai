@@ -6,8 +6,10 @@ name: Pipeline
 
 on:
   schedule:
-    - cron: "7 * * * *"    # hourly: prices, news, sentiment, export
-    - cron: "20 0 * * *"   # daily: + yesterday's candles, coin list, model rerun
+    # Off the top of the hour, when GitHub drops the most scheduled runs.
+    # Keep HOURLY_MINUTE in pipeline/tilt_pipeline/export.py in step with the hourly line.
+    - cron: "23 * * * *"   # hourly: prices, news, sentiment, export
+    - cron: "41 0 * * *"   # daily: + yesterday's candles, coin list, model rerun
   workflow_dispatch:
     inputs:
       job:
@@ -44,7 +46,7 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             job="${{ inputs.job }}"
-          elif [ "${{ github.event.schedule }}" = "20 0 * * *" ]; then
+          elif [ "${{ github.event.schedule }}" = "41 0 * * *" ]; then
             job=daily
           else
             job=hourly

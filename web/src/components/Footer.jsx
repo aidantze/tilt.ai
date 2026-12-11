@@ -14,10 +14,10 @@ const Footer = () => {
                     <div>
                         <h3 className="font-bold text-white mb-2">Quick Links</h3>
                         <ul className="space-y-1 text-sm">
-                            <li><button className="hover:text-white text-left">About Us</button></li>
-                            <li><button className="hover:text-white text-left">Products</button></li>
+                            <li><Link to="/about" className="hover:text-white">About</Link></li>
+                            <li><Link to="/dashboard" className="hover:text-white">Dashboard</Link></li>
                             <li><Link to="/news" className="hover:text-white">News</Link></li>
-                            <li><button className="hover:text-white text-left">Contact Us</button></li>
+                            <li><button type="button" className="hover:text-white text-left">Contact Us</button></li>
                         </ul>
                     </div>
                     <div>
@@ -29,14 +29,19 @@ const Footer = () => {
                         <h3 className="font-bold text-white mb-2">Follow Us</h3>
                         <div className="flex space-x-4">
                             {/* FIX: Changed from <a> to <button> for non-navigating placeholders */ }
-                            <button className="hover:text-white"><Twitter /></button>
-                            <button className="hover:text-white"><Linkedin /></button>
-                            <button className="hover:text-white"><Youtube /></button>
+                            <button type="button" aria-label="Twitter (placeholder)" className="hover:text-white"><Twitter aria-hidden="true" /></button>
+                            <button type="button" aria-label="LinkedIn (placeholder)" className="hover:text-white"><Linkedin aria-hidden="true" /></button>
+                            <button type="button" aria-label="YouTube (placeholder)" className="hover:text-white"><Youtube aria-hidden="true" /></button>
                         </div>
                     </div>
                 </div>
-                <div className="mt-8 pt-4 border-t border-white/20 text-center text-sm">
-                    <p>© 2025 TILT.ai. All Rights Reserved.</p>
+                <div className="mt-8 pt-4 border-t border-white/20 text-center text-sm space-y-1">
+                    <p>
+                        Price data provided by <a href="https://www.coingecko.com" target="_blank" rel="noopener noreferrer" className="underline hover:text-white">CoinGecko</a>
+                        {' '}and Kraken. News via <a href="https://gnews.io" target="_blank" rel="noopener noreferrer" className="underline hover:text-white">GNews</a>; articles belong to their publishers.
+                    </p>
+                    <p>Prototype for demonstration only. Not investment advice.</p>
+                    <p>© { new Date().getFullYear() } TILT.ai. All Rights Reserved.</p>
                 </div>
             </div>
         </footer>
