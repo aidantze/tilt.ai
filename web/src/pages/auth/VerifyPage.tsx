@@ -49,7 +49,7 @@ export default function VerifyPage() {
           invalid={Boolean(error)}
           describedBy={error ? 'otp-error' : undefined}
         />
-        {error && <p id="otp-error" role="alert" className="text-sm text-negative text-center">{error}</p>}
+        {error && <p id="otp-error" role="alert" className="text-sm text-danger text-center">{error}</p>}
         <PrimaryButton type="submit" disabled={!complete}>Verify and log in</PrimaryButton>
       </form>
       <div className="mt-6 flex flex-col sm:flex-row sm:justify-between gap-3 text-sm">

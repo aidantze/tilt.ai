@@ -12,7 +12,7 @@ import PriceChart from './PriceChart';
 
 function Stat({ label, children, hint }: { label: string; children: React.ReactNode; hint?: string }) {
   return (
-    <div className="bg-surface rounded-xl border shadow-sm p-4">
+    <div className="bg-surface rounded-xl border shadow-sm p-4 h-full">
       <p className="text-xs text-muted">{label}</p>
       <div className="mt-1 text-lg font-bold">{children}</div>
       {hint && <p className="text-xs text-muted mt-0.5">{hint}</p>}
@@ -33,6 +33,18 @@ function CoinNews({ symbol }: { symbol: string }) {
         : list.length === 0 ? <p className="mt-3 text-sm text-muted">No recent stories mention {symbol}.</p>
           : <ul className="divide-y">{list.map((a) => <li key={a.id}><ArticleCard article={a} size="compact" /></li>)}</ul>}
     </section>
+  );
+}
+
+/** Which models hold the coin today, shown beside the price. */
+function ModelSignals({ held }: { held: readonly ('OLS' | 'RIDGE' | 'GBR')[] }) {
+  return (
+    <div className="pb-1 flex flex-wrap items-center gap-1.5 text-xs" aria-label="Model signals today">
+      <span className="text-muted">Model signals today:</span>
+      {held.length ? held.map((m) => (
+        <span key={m} className="px-2 py-0.5 rounded-md bg-accent/15 text-accent-fg font-semibold">{STRATEGY_NAMES[m]}</span>
+      )) : <span className="font-medium">None of the strategies hold this coin</span>}
+    </div>
   );
 }
 
@@ -82,6 +94,7 @@ export default function PricesPage() {
               <span className="text-sm text-muted">24 h</span>
             </p>
             {index.data && <p className="text-xs text-muted pb-1.5">Updated {formatAgo(index.data.as_of)}</p>}
+            <ModelSignals held={models.filter((m) => coin.signals[m] === 1)} />
           </section>
 
           <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
@@ -89,26 +102,16 @@ export default function PricesPage() {
               {detail.data ? <PriceChart data={detail.data} hasCandles={coin.price_source === 'kraken'} />
                 : detail.isError ? <p role="alert" className="rounded-xl border p-8 text-center text-muted">Couldn’t load the chart.</p>
                   : <div role="status" aria-label="Loading chart" className="skeleton h-[480px] rounded-xl" />}
-              <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
+              <div className="grid gap-4 grid-cols-2 lg:grid-cols-4 items-stretch">
                 <Stat label="7-day change"><span className={toneClass(coin.return_7d)}>{pct(coin.return_7d)}</span></Stat>
                 <Stat label="Volatility (14 d)" hint="Annualised">{pctPlain(coin.volatility_14)}</Stat>
                 <Stat label="News sentiment (7 d)" hint={`${coin.articles_7d} ${coin.articles_7d === 1 ? 'story' : 'stories'}`}>
                   <span className={sentimentTone(coin.sentiment_label)}>{num(coin.sentiment)} · {coin.sentiment_label}</span>
                 </Stat>
-                <Stat label="Model signals today">
-                  {(() => {
-                    const held = models.filter((m) => coin.signals[m] === 1);
-                    return held.length ? (
-                      <span className="flex flex-wrap gap-1.5">
-                        {held.map((m) => <span key={m} className="px-2 py-0.5 rounded-md bg-accent/15 text-accent-fg text-sm font-semibold">{STRATEGY_NAMES[m]}</span>)}
-                      </span>
-                    ) : <span className="text-sm font-medium text-muted">None of the strategies hold this coin</span>;
-                  })()}
-                </Stat>
+                <WidgetPanel key={`fg-${symbol}`} type="fear-greed" config={{ coin: symbol }} className="h-52" />
               </div>
             </div>
             <aside className="space-y-6">
-              <WidgetPanel key={`fg-${symbol}`} type="fear-greed" config={{ coin: symbol }} className="h-72" />
               <CoinNews symbol={symbol} />
             </aside>
           </div>

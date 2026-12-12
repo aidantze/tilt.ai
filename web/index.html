@@ -16,6 +16,7 @@
       var t = JSON.parse(localStorage.getItem('tilt-theme') || '{}');
       if (t.mode !== 'light') document.documentElement.classList.add('dark'); // dark by default
       if (t.palette === 'grayscale') document.documentElement.setAttribute('data-palette', 'grayscale');
+      if (t.swapUpDown === true) document.documentElement.setAttribute('data-updown', 'swapped');
     } catch (e) {}
   </script>
 </head>

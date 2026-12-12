@@ -1,33 +1,34 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { LogOut, Menu, Search, Settings, User, X } from 'lucide-react';
+import { Lock, LogOut, Menu, Search, Settings, User, X } from 'lucide-react';
 import { useAuth } from '../app/auth';
 import { useTheme } from '../app/theme';
 import DataFreshness from './DataFreshness';
 import ThemeToggle from './ThemeToggle';
 import GlobalSearch from './GlobalSearch';
+import Modal from './ui/Modal';
 
 const LOGO_LIGHT = 'https://res.cloudinary.com/dg6nuqapw/image/upload/v1754529036/tilt.ai_logo_transparent_jodeqx.png';
 const LOGO_ON_DARK = 'https://res.cloudinary.com/dg6nuqapw/image/upload/v1754459555/tilt.ai_logo_copy_milji0.png';
 
-const PUBLIC_LINKS = [
-  { to: '/dashboard', label: 'Dashboard' },
-  { to: '/news', label: 'News' },
-  { to: '/about', label: 'About' },
-];
-const MEMBER_LINKS = [
-  { to: '/dashboard', label: 'Dashboard' },
-  { to: '/prices', label: 'Prices' },
-  { to: '/strategies', label: 'Strategies' },
-  { to: '/news', label: 'News' },
-  { to: '/about', label: 'About' },
-];
+/** Every page is always listed. Members-only pages show a lock when logged out. */
+export const NAV_LINKS = [
+  { to: '/dashboard', label: 'Dashboard', membersOnly: false },
+  { to: '/prices', label: 'Prices', membersOnly: true },
+  { to: '/strategies', label: 'Strategies', membersOnly: true },
+  { to: '/news', label: 'News', membersOnly: false },
+  { to: '/about', label: 'About', membersOnly: false },
+  { to: '/contact', label: 'Contact Us', membersOnly: false },
+] as const;
+
+type NavItem = (typeof NAV_LINKS)[number];
 
 /** One header for every page: white when logged out, dark brand blue when logged in. */
 export default function Header() {
   const { isLoggedIn, user, logout } = useAuth();
   const { mode } = useTheme();
   const navigate = useNavigate();
+  const [locked, setLocked] = useState<NavItem | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -51,12 +52,24 @@ export default function Header() {
   const handleLogout = () => { close(); logout(); navigate('/dashboard'); };
 
   const onDark = isLoggedIn;
-  const links = isLoggedIn ? MEMBER_LINKS : PUBLIC_LINKS;
   const logo = onDark || mode === 'dark' ? LOGO_ON_DARK : LOGO_LIGHT;
   const linkClass = ({ isActive }: { isActive: boolean }) =>
     `transition-colors ${isActive
       ? (onDark ? 'text-accent' : 'text-accent-fg')
       : (onDark ? 'text-white/80 hover:text-white' : 'text-fg hover:text-accent-fg')}`;
+  /** A nav entry: a normal link, or (logged out, members-only) a locked button that explains. */
+  const navItem = (l: NavItem, mobile: boolean) => {
+    if (l.membersOnly && !isLoggedIn) {
+      return (
+        <button key={l.to} type="button" onClick={() => { close(); setLocked(l); }}
+          aria-label={`${l.label} (log in to access)`}
+          className={`inline-flex items-center gap-1.5 ${mobile ? 'w-full py-2 px-3 rounded text-left hover:bg-surface-2' : 'text-muted hover:text-fg transition-colors'}`}>
+          {l.label}<Lock size={14} aria-hidden="true" />
+        </button>
+      );
+    }
+    return <NavLink key={l.to} to={l.to} className={mobile ? mobileLinkClass : linkClass} onClick={close}>{l.label}</NavLink>;
+  };
   const mobileLinkClass = ({ isActive }: { isActive: boolean }) =>
     `block py-2 px-3 rounded ${isActive
       ? (onDark ? 'bg-white/10 text-accent' : 'bg-accent/10 text-accent-fg')
@@ -67,20 +80,20 @@ export default function Header() {
       className={`sticky top-0 z-40 ${onDark ? 'bg-brand text-white shadow-md' : 'bg-surface/85 backdrop-blur-md shadow-sm'}`}
     >
       <nav className="container mx-auto px-6 py-3 flex items-center justify-between gap-4" aria-label="Main">
-        <Link to={isLoggedIn ? '/dashboard' : '/'} onClick={close} className="shrink-0" aria-label="TILT.ai home">
+        <Link to="/" onClick={close} className="shrink-0" aria-label="TILT.ai home">
           <img src={logo} alt="TILT.ai" className="h-8" />
         </Link>
 
-        <div className="hidden md:flex items-center gap-6 font-medium">
-          {links.map((l) => <NavLink key={l.to} to={l.to} className={linkClass}>{l.label}</NavLink>)}
+        <div className="hidden lg:flex items-center gap-5 font-medium whitespace-nowrap">
+          {NAV_LINKS.map((l) => navItem(l, false))}
         </div>
 
-        <div className="hidden md:flex items-center gap-3 min-w-0">
-          <div className="hidden lg:block w-56 xl:w-72"><GlobalSearch onDark={onDark} /></div>
+        <div className="hidden lg:flex items-center gap-3 min-w-0">
+          <div className="hidden xl:block w-56 2xl:w-72"><GlobalSearch onDark={onDark} /></div>
           <button
             type="button"
             onClick={() => setSearchOpen((o) => !o)}
-            className={`lg:hidden p-2 rounded-full ${onDark ? 'text-white/80 hover:bg-white/10' : 'hover:bg-surface-2'}`}
+            className={`xl:hidden p-2 rounded-full ${onDark ? 'text-white/80 hover:bg-white/10' : 'hover:bg-surface-2'}`}
             aria-expanded={searchOpen}
             aria-controls="header-search"
             aria-label={searchOpen ? 'Close search' : 'Search'}
@@ -123,7 +136,7 @@ export default function Header() {
           )}
         </div>
 
-        <div className="md:hidden flex items-center gap-1">
+        <div className="lg:hidden flex items-center gap-1">
           <ThemeToggle onDark={onDark} />
           <button
             type="button"
@@ -139,15 +152,15 @@ export default function Header() {
       </nav>
 
       {searchOpen && (
-        <div id="header-search" className="hidden md:block lg:hidden container mx-auto px-6 pb-3">
+        <div id="header-search" className="hidden lg:block xl:hidden container mx-auto px-6 pb-3">
           <GlobalSearch onDark={onDark} onNavigate={() => setSearchOpen(false)} />
         </div>
       )}
 
       {menuOpen && (
-        <div id="mobile-menu" className="md:hidden px-4 pb-4 space-y-1">
+        <div id="mobile-menu" className="lg:hidden px-4 pb-4 space-y-1">
           <div className="pb-2"><GlobalSearch onDark={onDark} onNavigate={close} /></div>
-          {links.map((l) => <NavLink key={l.to} to={l.to} className={mobileLinkClass} onClick={close}>{l.label}</NavLink>)}
+          {NAV_LINKS.map((l) => navItem(l, true))}
           <div className="px-3 py-2"><DataFreshness onDark={onDark} /></div>
           <div className={`border-t pt-3 mt-2 space-y-2 ${onDark ? 'border-white/20' : ''}`}>
             {isLoggedIn ? (
@@ -168,6 +181,18 @@ export default function Header() {
           </div>
         </div>
       )}
+
+      <Modal open={locked !== null} onClose={() => setLocked(null)} title={`Log in to access ${locked?.label ?? ''}`} size="max-w-sm">
+        <p className="text-sm text-muted">
+          {locked?.label} is for members. Log in or create a free account to see it.
+        </p>
+        <div className="mt-5 flex gap-3">
+          <Link to={`/login?next=${encodeURIComponent(locked?.to ?? '/dashboard')}`} onClick={() => setLocked(null)} data-autofocus
+            className="flex-1 text-center bg-accent text-on-accent font-bold py-2 rounded-lg hover:opacity-90 transition-opacity">Log in</Link>
+          <Link to="/register" onClick={() => setLocked(null)}
+            className="flex-1 text-center border font-semibold py-2 rounded-lg hover:bg-surface-2 hover:border-accent/60 transition">Register</Link>
+        </div>
+      </Modal>
     </header>
   );
 }

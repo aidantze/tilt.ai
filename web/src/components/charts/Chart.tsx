@@ -22,7 +22,7 @@ interface Props {
 const Chart = forwardRef<ChartHandle, Props>(function Chart({ option, height = 300, className = '', ariaLabel }, ref) {
   const el = useRef<HTMLDivElement>(null);
   const chart = useRef<ECharts | null>(null);
-  const { mode, palette } = useTheme();
+  const { mode, palette, swapUpDown } = useTheme();
 
   useEffect(() => {
     if (!el.current) return;
@@ -39,7 +39,7 @@ const Chart = forwardRef<ChartHandle, Props>(function Chart({ option, height = 3
     const colors = readChartColors();
     instance.setOption({ ...baseOption(colors) }, { notMerge: true });
     instance.setOption(option(colors));
-  }, [option, mode, palette]);
+  }, [option, mode, palette, swapUpDown]);
 
   useImperativeHandle(ref, () => ({
     toPng: (pixelRatio = 2) =>

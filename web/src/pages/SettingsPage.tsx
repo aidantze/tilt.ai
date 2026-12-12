@@ -100,11 +100,11 @@ function AccountSection() {
         <p className="inline-flex items-center gap-2 text-sm"><Lock size={16} className="text-positive" aria-hidden="true" /> On, using email codes</p>
       </Row>
 
-      <div className="mt-8 rounded-xl border-2 border-negative/50 p-5" role="region" aria-labelledby="danger-h">
-        <h3 id="danger-h" className="flex items-center gap-2 font-bold text-negative"><AlertTriangle size={18} aria-hidden="true" /> Danger zone</h3>
+      <div className="mt-8 rounded-xl border-2 border-danger/50 p-5" role="region" aria-labelledby="danger-h">
+        <h3 id="danger-h" className="flex items-center gap-2 font-bold text-danger"><AlertTriangle size={18} aria-hidden="true" /> Danger zone</h3>
         <div className="mt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <p className="text-sm text-muted">Permanently delete your account and everything in it. This can&apos;t be undone.</p>
-          <button type="button" onClick={() => setConfirmOpen(true)} className="inline-flex items-center justify-center gap-2 shrink-0 bg-negative text-white font-semibold px-4 py-2 rounded-lg hover:opacity-90">
+          <button type="button" onClick={() => setConfirmOpen(true)} className="inline-flex items-center justify-center gap-2 shrink-0 bg-danger text-white font-semibold px-4 py-2 rounded-lg hover:opacity-90">
             <Trash2 size={16} aria-hidden="true" /> Delete account
           </button>
         </div>
@@ -130,7 +130,7 @@ function AccountSection() {
           />
           <div className="mt-6 flex flex-col-reverse sm:flex-row sm:justify-end gap-3">
             <button type="button" onClick={close} className="px-4 py-2 rounded-lg border font-semibold hover:bg-surface-2">Cancel</button>
-            <button type="submit" disabled={phrase !== DELETE_PHRASE} className="px-4 py-2 rounded-lg bg-negative text-white font-semibold hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed">
+            <button type="submit" disabled={phrase !== DELETE_PHRASE} className="px-4 py-2 rounded-lg bg-danger text-white font-semibold hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed">
               Delete account
             </button>
           </div>
@@ -143,7 +143,7 @@ function AccountSection() {
 /* ---------------- Theme ---------------- */
 
 /** Miniature wireframe of the dashboard in a given palette and mode. */
-function ThemePreview({ palette, dark }: { palette: PaletteName; dark: boolean }) {
+function ThemePreview({ palette, dark, swap = false }: { palette: PaletteName; dark: boolean; swap?: boolean }) {
   const gray = palette === 'grayscale';
   const c = {
     canvas: dark ? '#1E2228' : '#F5F7FA',
@@ -151,9 +151,11 @@ function ThemePreview({ palette, dark }: { palette: PaletteName; dark: boolean }
     header: gray ? (dark ? '#26262A' : '#3A3A40') : dark ? '#141B26' : '#1A2B43',
     accent: gray ? '#A1A1AA' : '#00C8FF',
     line: dark ? '#404854' : '#E2E8F0',
-    up: gray ? (dark ? '#F4F4F5' : '#27272A') : dark ? '#58CC8E' : '#1E8449',
-    down: gray ? '#71717A' : dark ? '#F57C72' : '#C0392B',
+    rise: gray ? (dark ? '#F4F4F5' : '#27272A') : dark ? '#58CC8E' : '#1E8449',
+    fall: gray ? '#71717A' : dark ? '#F57C72' : '#C0392B',
   };
+  const up = swap ? c.fall : c.rise;
+  const down = swap ? c.rise : c.fall;
   return (
     <svg viewBox="0 0 160 100" className="w-full rounded-md" aria-hidden="true">
       <rect width="160" height="100" fill={c.canvas} />
@@ -164,15 +166,15 @@ function ThemePreview({ palette, dark }: { palette: PaletteName; dark: boolean }
       <polyline points="12,50 26,42 40,46 54,34 68,38 82,28 96,32" fill="none" stroke={c.accent} strokeWidth="2" />
       <rect x="108" y="20" width="46" height="40" rx="3" fill={c.surface} stroke={c.line} />
       {[28, 36, 44, 52].map((y, i) => (
-        <rect key={y} x="114" y={y} width={i % 2 ? 22 : 30} height="3" rx="1" fill={i < 2 ? c.up : c.down} />
+        <rect key={y} x="114" y={y} width={i % 2 ? 22 : 30} height="3" rx="1" fill={i < 2 ? up : down} />
       ))}
       <rect x="6" y="66" width="46" height="28" rx="3" fill={c.surface} stroke={c.line} />
       <rect x="57" y="66" width="46" height="28" rx="3" fill={c.surface} stroke={c.line} />
       <rect x="108" y="66" width="46" height="28" rx="3" fill={c.surface} stroke={c.line} />
       {[12, 63, 114].map((x, i) => (
         <g key={x}>
-          <rect x={x} y="80" width="6" height="9" fill={c.up} opacity={0.9} />
-          <rect x={x + 9} y={75 + i * 2} width="6" height={14 - i * 2} fill={c.down} />
+          <rect x={x} y="80" width="6" height="9" fill={up} opacity={0.9} />
+          <rect x={x + 9} y={75 + i * 2} width="6" height={14 - i * 2} fill={down} />
           <rect x={x + 18} y="72" width="6" height="17" fill={c.accent} />
         </g>
       ))}
@@ -181,7 +183,7 @@ function ThemePreview({ palette, dark }: { palette: PaletteName; dark: boolean }
 }
 
 function ThemeSection() {
-  const { mode, palette, setMode, setPalette } = useTheme();
+  const { mode, palette, swapUpDown, setMode, setPalette, setSwapUpDown } = useTheme();
   const notify = useToast();
   const dark = mode === 'dark';
   const options: { id: PaletteName | 'soon'; name: string; description: string }[] = [
@@ -202,11 +204,32 @@ function ThemeSection() {
           aria-checked={dark}
           aria-labelledby="mode-label"
           onClick={() => setMode(dark ? 'light' : 'dark')}
-          className={`relative inline-flex h-8 w-14 shrink-0 items-center rounded-full transition-colors ${dark ? 'bg-accent' : 'bg-line'}`}
+          className={`relative inline-flex h-8 w-14 shrink-0 items-center rounded-full transition hover:ring-2 hover:ring-accent/40 ${dark ? 'bg-accent' : 'bg-line'}`}
         >
           <span className={`inline-flex h-6 w-6 items-center justify-center rounded-full bg-surface shadow transition-transform ${dark ? 'translate-x-7' : 'translate-x-1'}`}>
             {dark ? <Moon size={14} aria-hidden="true" /> : <Sun size={14} aria-hidden="true" />}
           </span>
+        </button>
+      </div>
+
+      <div className="flex items-center justify-between gap-4 py-2 mt-2 border-t pt-4">
+        <div>
+          <p className="font-medium" id="swap-label">Swap red and green</p>
+          <p className="text-sm text-muted" id="swap-desc">
+            Show rises in <span className="font-semibold text-positive">this colour</span> and falls in{' '}
+            <span className="font-semibold text-negative">this colour</span>. Turn on if you&apos;re used to red meaning a rise, as in many East Asian markets.
+          </p>
+        </div>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={swapUpDown}
+          aria-labelledby="swap-label"
+          aria-describedby="swap-desc"
+          onClick={() => setSwapUpDown(!swapUpDown)}
+          className={`relative inline-flex h-8 w-14 shrink-0 items-center rounded-full transition hover:ring-2 hover:ring-accent/40 ${swapUpDown ? 'bg-accent' : 'bg-line'}`}
+        >
+          <span className={`inline-block h-6 w-6 rounded-full bg-surface shadow transition-transform ${swapUpDown ? 'translate-x-7' : 'translate-x-1'}`} />
         </button>
       </div>
 
@@ -234,7 +257,7 @@ function ThemeSection() {
                 {soon ? (
                   <div className="aspect-[16/10] rounded-md bg-surface-2 flex items-center justify-center text-muted text-sm">Coming soon</div>
                 ) : (
-                  <ThemePreview palette={o.id as PaletteName} dark={dark} />
+                  <ThemePreview palette={o.id as PaletteName} dark={dark} swap={swapUpDown} />
                 )}
                 <div className="mt-2 flex items-center justify-between">
                   <span className="font-semibold text-sm">{o.name}</span>

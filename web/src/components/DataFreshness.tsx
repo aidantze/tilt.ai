@@ -15,7 +15,7 @@ export default function DataFreshness({ onDark = false }: { onDark?: boolean }) 
   if (isError || !data) {
     return (
       <span className={base} role="status">
-        <span className="h-2 w-2 rounded-full bg-negative" aria-hidden="true" /> Data unavailable
+        <span className="h-2 w-2 rounded-full bg-danger" aria-hidden="true" /> Data unavailable
       </span>
     );
   }
@@ -27,7 +27,7 @@ export default function DataFreshness({ onDark = false }: { onDark?: boolean }) 
       role="status"
       title={`Last pipeline run: ${new Date(data.generated_at).toLocaleString()} (${data.job})`}
     >
-      <span className={`h-2 w-2 rounded-full ${stale ? 'bg-neutral-fill' : 'bg-positive'}`} aria-hidden="true" />
+      <span className={`h-2 w-2 rounded-full ${stale ? 'bg-neutral-fill' : 'bg-ok'}`} aria-hidden="true" />
       Data updated {ago}
     </span>
   );

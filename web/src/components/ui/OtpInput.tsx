@@ -57,7 +57,7 @@ export default function OtpInput({ value, onChange, label, invalid, describedBy 
           onPaste={(e) => onPaste(i, e)}
           className={`w-11 h-14 sm:w-12 sm:h-14 text-center text-2xl font-semibold rounded-lg border-2 bg-surface text-fg
             focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/40
-            ${invalid ? 'border-negative' : 'border-line'}`}
+            ${invalid ? 'border-danger' : 'border-line'}`}
         />
       ))}
     </div>

@@ -22,6 +22,10 @@ export default {
                 'accent-fg': token('accent-fg'),
                 positive: token('positive'),
                 negative: token('negative'),
+                // Errors and destructive actions: always red, even with the red/green swap on.
+                danger: token('down'),
+                // Healthy status (e.g. data is fresh): always green.
+                ok: token('up'),
                 neutral: token('neutral'),
                 'neutral-fill': token('neutral-fill'),
                 // Original names, now theme-aware, so existing pages follow light/dark

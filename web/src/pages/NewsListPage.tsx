@@ -52,7 +52,7 @@ export default function NewsListPage() {
 
   const chip = (value: string, label: string) => (
     <button key={value} type="button" onClick={() => setParam('topic', value, 'ALL')} aria-pressed={topic === value}
-      className={`px-3 py-1 rounded-full border text-sm whitespace-nowrap ${topic === value ? 'bg-accent text-on-accent border-transparent font-semibold' : 'hover:bg-surface-2'}`}>
+      className={`px-3 py-1 rounded-full border text-sm whitespace-nowrap ${topic === value ? 'bg-accent text-on-accent border-transparent font-semibold hover:brightness-110' : 'hover:bg-surface-2 hover:border-accent/60'}`}>
       {label}
     </button>
   );

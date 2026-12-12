@@ -9,7 +9,7 @@ interface FieldProps extends InputHTMLAttributes<HTMLInputElement> {
 
 export const inputClass =
   'w-full px-3 py-2 rounded-md border bg-surface text-fg placeholder:text-muted/70 ' +
-  'focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent aria-[invalid=true]:border-negative';
+  'focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent aria-[invalid=true]:border-danger';
 
 /** Labelled text input with optional hint and error, wired up for screen readers. */
 export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field({ label, error, hint, id, type = 'text', className = '', ...rest }, ref) {
@@ -43,7 +43,7 @@ export const Field = forwardRef<HTMLInputElement, FieldProps>(function Field({ l
         )}
       </div>
       {hint && !error && <p id={`${inputId}-hint`} className="mt-1 text-xs text-muted">{hint}</p>}
-      {error && <p id={`${inputId}-err`} className="mt-1 text-xs text-negative">{error}</p>}
+      {error && <p id={`${inputId}-err`} className="mt-1 text-xs text-danger">{error}</p>}
     </div>
   );
 });

@@ -7,6 +7,8 @@ const v = (name: string) => {
 export interface ChartColors {
   fg: string; muted: string; line: string; surface: string;
   accent: string; positive: string; negative: string; neutral: string;
+  /** Softer in-between shades for gradients (gauges), following the red/green swap. */
+  positiveSoft: string; negativeSoft: string;
   series: string[];
 }
 
@@ -24,9 +26,13 @@ export function readChartColors(): ChartColors {
   const root = document.documentElement;
   const dark = root.classList.contains('dark');
   const gray = root.getAttribute('data-palette') === 'grayscale';
+  const swapped = root.getAttribute('data-updown') === 'swapped';
+  const greenSoft = gray ? '#A1A1AA' : '#7CC27C';
+  const redSoft = gray ? '#52525B' : '#E8915A';
   return {
     fg: v('fg'), muted: v('muted'), line: v('line'), surface: v('surface'),
     accent: v('accent-fg'), positive: v('positive'), negative: v('negative'), neutral: v('neutral'),
+    positiveSoft: swapped ? redSoft : greenSoft, negativeSoft: swapped ? greenSoft : redSoft,
     series: seriesColors(dark, gray),
   };
 }

@@ -98,7 +98,7 @@ export default function WidgetFrame({ def, config, onConfigChange, editMode = fa
           onTouchStart={(e) => e.stopPropagation()}
           aria-label={`Remove ${title}`}
           data-export-ignore
-          className="no-drag absolute -top-2.5 -left-2.5 z-10 h-7 w-7 rounded-full bg-negative text-white shadow flex items-center justify-center hover:scale-110 transition-transform"
+          className="no-drag absolute -top-2.5 -left-2.5 z-10 h-7 w-7 rounded-full bg-danger text-white shadow flex items-center justify-center hover:scale-110 transition-transform"
         >
           <X size={15} aria-hidden="true" />
         </button>

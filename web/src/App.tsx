@@ -18,6 +18,7 @@ import NewsListPage from './pages/NewsListPage';
 import NewsArticlePage from './pages/NewsArticlePage';
 import SettingsPage from './pages/SettingsPage';
 import AboutPage from './pages/AboutPage';
+import ContactPage from './pages/ContactPage';
 
 function LegacyArticleRedirect() {
   const { articleId } = useParams();
@@ -49,6 +50,7 @@ export default function App() {
           <Route path="/news" element={<NewsListPage />} />
           <Route path="/news/:articleId" element={<NewsArticlePage />} />
           <Route path="/about" element={<AboutPage />} />
+          <Route path="/contact" element={<ContactPage />} />
           <Route path="/prices" element={<RequireAuth><PricesPage /></RequireAuth>} />
           <Route path="/strategies" element={<RequireAuth><StrategiesPage /></RequireAuth>} />
           <Route path="/settings" element={<RequireAuth><SettingsPage /></RequireAuth>} />

@@ -23,7 +23,7 @@ function StrategyCard({ s, color, active, dim, onClick }: { s: Strategies['strat
   return (
     <button type="button" onClick={onClick} aria-pressed={active}
       style={active ? { borderColor: color, boxShadow: `0 0 0 3px ${color}55` } : undefined}
-      className={`text-left rounded-xl border p-4 transition bg-surface shadow-sm hover:shadow-md focus-visible:ring-2 focus-visible:ring-accent
+      className={`text-left rounded-xl border p-4 transition bg-surface shadow-sm hover:shadow-md hover:border-accent/60 hover:bg-surface-2/40 focus-visible:ring-2 focus-visible:ring-accent
         ${dim ? 'opacity-55 hover:opacity-100' : ''}`}>
       <p className="flex items-center gap-2 text-sm font-semibold">
         <span className="h-2.5 w-2.5 rounded-full shrink-0" style={{ backgroundColor: color }} aria-hidden="true" />

@@ -124,7 +124,7 @@ export default function TilteeChat() {
             )))}
             {busy && <Typing />}
           </div>
-          {notice && <p role="status" className="px-3 pt-2 text-xs text-negative">{notice}</p>}
+          {notice && <p role="status" className="px-3 pt-2 text-xs text-danger">{notice}</p>}
           <form onSubmit={(e) => { e.preventDefault(); submit(); }} className="flex items-end gap-2 border-t p-3">
             <label htmlFor={`${panelId}-input`} className="sr-only">Message TILT-ee</label>
             <textarea
@@ -135,7 +135,7 @@ export default function TilteeChat() {
               className="flex-1 resize-none max-h-28 rounded-lg border bg-canvas px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
             />
             <button type="submit" disabled={busy || !draft.trim()} aria-label="Send"
-              className="h-9 w-9 shrink-0 rounded-lg bg-accent text-on-accent flex items-center justify-center disabled:opacity-40">
+              className="h-9 w-9 shrink-0 rounded-lg bg-accent text-on-accent flex items-center justify-center hover:brightness-110 disabled:opacity-40 disabled:hover:brightness-100">
               <Send size={16} aria-hidden="true" />
             </button>
           </form>
