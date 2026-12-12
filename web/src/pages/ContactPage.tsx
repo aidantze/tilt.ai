@@ -90,7 +90,7 @@ export default function ContactPage() {
               src={MAP_SRC}
               loading="lazy"
               referrerPolicy="no-referrer"
-              className="w-full h-64 border-0 dark:[filter:invert(0.9)_hue-rotate(180deg)_brightness(0.95)]"
+              className="w-full h-64 border-0"
             />
             <figcaption className="px-4 py-2 text-xs text-muted flex justify-between gap-2">
               <span>Central Sydney (the address above is fictional).</span>
