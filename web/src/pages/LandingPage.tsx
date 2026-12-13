@@ -191,9 +191,48 @@ function StrategiesVisual() {
   );
 }
 
+/** Small decorative chart pictograms (shapes only, no numbers) placed around the chat preview. */
+function Pictogram({ className, children }: { className: string; children: ReactNode }) {
+  return (
+    <div className={`absolute hidden sm:flex w-28 h-20 items-center justify-center bg-surface rounded-xl border shadow-md p-3 ${className}`}>
+      <svg viewBox="0 0 80 48" className="w-full h-full" aria-hidden="true">{children}</svg>
+    </div>
+  );
+}
+
 function ChatVisual() {
   return (
-    <div className="bg-surface rounded-2xl shadow-lg border p-5 max-w-sm md:ml-auto">
+    <div className="relative sm:px-16 sm:py-10">
+      <Pictogram className="left-0 top-0 -rotate-6">
+        <polyline points="2,40 16,30 28,34 42,18 56,22 70,8 78,12" fill="none" stroke="currentColor" strokeWidth="3" strokeLinejoin="round" className="text-accent-fg" />
+        <line x1="2" y1="46" x2="78" y2="46" stroke="currentColor" strokeWidth="1.5" className="text-line" />
+      </Pictogram>
+      <Pictogram className="right-0 top-4 rotate-3">
+        {[[4, 28], [18, 18], [32, 32], [46, 10], [60, 22]].map(([x, h], i) => (
+          <rect key={i} x={x} y={46 - h} width="10" height={h} rx="2" fill="currentColor" className={i === 3 ? 'text-accent' : 'text-muted/50'} />
+        ))}
+      </Pictogram>
+      <Pictogram className="left-2 bottom-2 rotate-3">
+        <path d="M10 42 A30 30 0 0 1 70 42" fill="none" stroke="currentColor" strokeWidth="7" strokeLinecap="round" className="text-line" />
+        <path d="M10 42 A30 30 0 0 1 52 16" fill="none" stroke="currentColor" strokeWidth="7" strokeLinecap="round" className="text-positive" />
+        <line x1="40" y1="42" x2="54" y2="22" stroke="currentColor" strokeWidth="3" strokeLinecap="round" className="text-fg" />
+      </Pictogram>
+      <Pictogram className="right-2 bottom-0 -rotate-3">
+        {[[10, 14, 30, 8, 36, true], [26, 20, 34, 12, 40, false], [42, 10, 24, 4, 30, true], [58, 6, 18, 2, 24, true]].map(([x, o, c, h, l, up], i) => (
+          <g key={i} className={up ? 'text-positive' : 'text-negative'}>
+            <line x1={x as number} y1={h as number} x2={x as number} y2={(l as number) + 8} stroke="currentColor" strokeWidth="2" />
+            <rect x={(x as number) - 5} y={o as number} width="10" height={(c as number) - (o as number)} rx="1.5" fill="currentColor" />
+          </g>
+        ))}
+      </Pictogram>
+      <ChatCard />
+    </div>
+  );
+}
+
+function ChatCard() {
+  return (
+    <div className="relative bg-surface rounded-2xl shadow-lg border p-5 max-w-sm mx-auto">
       <div className="flex items-center gap-2 border-b pb-3">
         <span className="h-8 w-8 rounded-full bg-accent text-on-accent flex items-center justify-center"><TiltBird size={20} /></span>
         <span className="font-semibold text-sm">TILT-ee</span>
