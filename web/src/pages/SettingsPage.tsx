@@ -66,7 +66,7 @@ function AccountSection() {
     if (phrase !== DELETE_PHRASE) return;
     close();
     logout();
-    navigate('/dashboard', { replace: true });
+    navigate('/', { replace: true });
   };
 
   return (

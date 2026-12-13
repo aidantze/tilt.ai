@@ -1,7 +1,8 @@
 import { useMemo, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { Activity, ArrowRight, BarChart3, CandlestickChart, Database, LineChart, Newspaper, RefreshCw, Sparkles } from 'lucide-react';
-import { useCoin, useCoinsIndex, useMarket, useNewsLatest } from '../api';
+import { Activity, ArrowRight, BarChart3, CandlestickChart, Database, LayoutGrid, LineChart, Newspaper, Plus, RefreshCw, Sparkles } from 'lucide-react';
+import { useCoin, useCoinsIndex, useMarket, useNewsLatest, useStrategies, useSummary } from '../api';
+import { STRATEGY_NAMES, useStrategyColors, type StrategyId } from '../widgets/library/shared';
 import { num, pct, pctPlain, sentimentTone, signed, toneClass } from '../lib/format';
 import { rangeIndex } from './prices/ranges';
 import TiltBird from '../components/TiltBird';
@@ -128,6 +129,68 @@ function NewsVisual() {
   );
 }
 
+function DashboardVisual() {
+  const { data: summary } = useSummary();
+  const { data: market } = useMarket();
+  const s = market?.sentiment;
+  const b = market?.breadth;
+  const tile = 'bg-surface-2 rounded-lg p-3';
+  return (
+    <div className="bg-surface rounded-2xl shadow-lg border p-5">
+      <div className="flex items-center justify-between text-sm">
+        <span className="font-semibold">Your dashboard</span>
+        <span className="inline-flex items-center gap-1 text-xs text-muted"><LayoutGrid size={14} aria-hidden="true" /> Drag, resize, add</span>
+      </div>
+      <div className="mt-4 grid grid-cols-3 gap-3">
+        <div className={`${tile} col-span-3`}>
+          <p className="flex items-center gap-1.5 text-xs text-muted"><Sparkles size={12} aria-hidden="true" /> AI market summary</p>
+          {summary ? <p className="mt-1 text-sm font-semibold leading-snug line-clamp-2">{summary.headline}</p> : <div className="mt-2 skeleton h-4 w-3/4" />}
+        </div>
+        <div className={tile}>
+          <p className="text-xs text-muted">Market mood</p>
+          {s ? <p className={`mt-1 text-sm font-bold ${sentimentTone(s.label)}`}>{s.label}</p> : <div className="mt-2 skeleton h-4 w-12" />}
+        </div>
+        <div className={tile}>
+          <p className="text-xs text-muted">Coins up</p>
+          {b ? <p className="mt-1 text-sm font-bold">{b.up_24h} of {b.total}</p> : <div className="mt-2 skeleton h-4 w-12" />}
+        </div>
+        <div className={tile}>
+          <p className="text-xs text-muted">Top gainer</p>
+          {market?.top_gainers[0] ? <p className="mt-1 text-sm font-bold">{market.top_gainers[0].symbol} <span className={toneClass(market.top_gainers[0].return_1d)}>{pct(market.top_gainers[0].return_1d)}</span></p> : <div className="mt-2 skeleton h-4 w-12" />}
+        </div>
+        <div className={`${tile} col-span-2 h-16 flex items-end gap-1`}>
+          {(s?.series.market ?? []).slice(-24).map((v, i) => (
+            <span key={i} className={`flex-1 rounded-sm ${(v ?? 0) >= 0 ? 'bg-positive/70' : 'bg-negative/70'}`} style={{ height: `${Math.min(100, 15 + Math.abs(v ?? 0) * 300)}%` }} />
+          ))}
+        </div>
+        <div className={`${tile} border-2 border-dashed border-line bg-transparent flex items-center justify-center text-muted`}>
+          <Plus size={18} aria-hidden="true" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function StrategiesVisual() {
+  const { data } = useStrategies();
+  const colors = useStrategyColors();
+  const rows = data?.strategies ?? [];
+  return (
+    <div className="mt-4 bg-surface rounded-2xl shadow-lg border p-5">
+      <p className="text-sm font-semibold">Strategies vs equal weight <span className="font-normal text-muted">· backtest total return</span></p>
+      <div className="mt-3 space-y-2">
+        {rows.length ? rows.map((r) => (
+          <div key={r.id} className="flex items-center justify-between text-sm">
+            <span className="inline-flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: colors[r.id as StrategyId] }} />{STRATEGY_NAMES[r.id as StrategyId]}</span>
+            <span className={`font-bold tabular-nums ${toneClass(r.metrics.total_return)}`}>{pct(r.metrics.total_return)}</span>
+          </div>
+        )) : [0, 1, 2, 3].map((i) => <div key={i} className="skeleton h-5" />)}
+      </div>
+      <p className="mt-3 text-xs text-muted">Past performance is not a reliable indicator of future performance.</p>
+    </div>
+  );
+}
+
 function ChatVisual() {
   return (
     <div className="bg-surface rounded-2xl shadow-lg border p-5 max-w-sm md:ml-auto">
@@ -171,31 +234,36 @@ export default function LandingPage() {
             so you can see what the market is doing and what people are saying about it.
           </p>
           <div className="mt-9 flex flex-col sm:flex-row gap-3 justify-center">
-            <Link to="/dashboard" className="inline-flex items-center justify-center gap-2 bg-accent text-on-accent font-bold py-3 px-7 rounded-lg text-lg hover:opacity-90">
-              Open the dashboard <ArrowRight size={18} aria-hidden="true" />
-            </Link>
-            {!isLoggedIn && (
-              <Link to="/register" className="inline-flex items-center justify-center py-3 px-7 rounded-lg text-lg font-semibold border border-white/40 hover:bg-white/10">
-                Create a free account
+            {isLoggedIn ? (
+              <Link to="/dashboard" className="inline-flex items-center justify-center gap-2 bg-accent text-on-accent font-bold py-3 px-7 rounded-lg text-lg hover:opacity-90">
+                Open the dashboard <ArrowRight size={18} aria-hidden="true" />
+              </Link>
+            ) : (
+              <Link to="/register" className="inline-flex items-center justify-center gap-2 bg-accent text-on-accent font-bold py-3 px-7 rounded-lg text-lg hover:opacity-90">
+                Create a free account <ArrowRight size={18} aria-hidden="true" />
               </Link>
             )}
+            <Link to="/about" className="inline-flex items-center justify-center py-3 px-7 rounded-lg text-lg font-semibold border border-white/40 hover:bg-white/10">
+              Learn more
+            </Link>
           </div>
         </div>
       </section>
 
       <FeatureSection
-        eyebrow="Price insights"
-        icon={<CandlestickChart size={16} aria-hidden="true" />}
-        title="Every coin's price story, in one place"
+        eyebrow="Dashboard"
+        icon={<LayoutGrid size={16} aria-hidden="true" />}
+        title="The whole market on one page"
         points={[
-          'Candlestick charts with 7-day to 1-year ranges',
-          'Returns, rolling volatility, Sharpe ratio and drawdowns',
-          'Top gainers and losers, refreshed through the day',
+          'An AI-written summary of the market, refreshed every day',
+          'Sentiment, fear and greed, top movers, news, prices and strategies side by side',
+          'Add, remove, resize and rearrange widgets to suit how you work',
+          'Open any widget full screen, or download it as an image or data',
         ]}
-        visual={<CandlesVisual />}
+        visual={<DashboardVisual />}
       >
-        Daily open, high, low, close and volume (OHLCV) data for the 50 largest coins becomes clear charts
-        and risk numbers, so you can compare coins at a glance.
+        Your dashboard brings everything TILT.ai tracks together in one place, starting with a short AI
+        summary of what the market did today. Make it yours: keep the widgets you use and drop the rest.
       </FeatureSection>
 
       <div className="bg-surface">
@@ -217,19 +285,38 @@ export default function LandingPage() {
       </div>
 
       <FeatureSection
-        eyebrow="AI assistant"
-        icon={<Sparkles size={16} aria-hidden="true" />}
-        title="Meet TILT-ee, your crypto market guide"
+        eyebrow="Prices and strategies"
+        icon={<CandlestickChart size={16} aria-hidden="true" />}
+        title="See how coins and models perform"
         points={[
-          'Ask questions in plain English, from “what is a Sharpe ratio?” to “why is SOL down?”',
-          'Send any dashboard widget to TILT-ee for an instant summary',
-          'Explains the data; never tells you what to buy',
+          'Candlestick charts for the 50 largest coins, from 7 days to a year',
+          'Returns, volatility, Sharpe ratio and drawdowns for every coin',
+          'Three research models backtested against simply holding everything',
+          'Which coins each model would hold today',
         ]}
-        visual={<ChatVisual />}
+        visual={<div><CandlesVisual /><StrategiesVisual /></div>}
       >
-        TILT-ee is a friendly AI assistant built into the dashboard. It reads the same charts you do and
-        explains them in a sentence or two. Log in to find it in the bottom corner of any page.
+        Compare any coin&apos;s price history and risk, then see how TILT.ai&apos;s research models would
+        have done against an equal-weight basket, tested only on days they hadn&apos;t seen.
       </FeatureSection>
+
+      <div className="bg-surface">
+        <FeatureSection
+          flip
+          eyebrow="AI assistant"
+          icon={<Sparkles size={16} aria-hidden="true" />}
+          title="Meet TILT-ee, your crypto market guide"
+          points={[
+            'Ask questions in plain English, from “what is a Sharpe ratio?” to “why is SOL down?”',
+            'Send any dashboard widget to TILT-ee for an instant summary',
+            'Explains the data; never tells you what to buy',
+          ]}
+          visual={<ChatVisual />}
+        >
+          TILT-ee is a friendly AI assistant built into the dashboard. It reads the same charts you do and
+          explains them in a sentence or two. Log in to find it in the bottom corner of any page.
+        </FeatureSection>
+      </div>
 
       <section className="bg-brand text-white py-16 md:py-20" aria-labelledby="how-heading">
         <div className="container mx-auto px-6">
@@ -251,10 +338,26 @@ export default function LandingPage() {
       <section className="py-16 text-center container mx-auto px-6">
         <BarChart3 size={36} className="mx-auto text-accent-fg" aria-hidden="true" />
         <h2 className="mt-4 text-3xl font-extrabold">See today&apos;s market</h2>
-        <p className="mt-3 text-muted max-w-xl mx-auto">The dashboard is open to everyone. Log in to rearrange it, add widgets and chat with TILT-ee.</p>
-        <Link to="/dashboard" className="mt-7 inline-flex items-center gap-2 bg-accent text-on-accent font-bold py-3 px-7 rounded-lg hover:opacity-90">
-          Go to the dashboard <ArrowRight size={18} aria-hidden="true" />
-        </Link>
+        {isLoggedIn ? (
+          <>
+            <p className="mt-3 text-muted max-w-xl mx-auto">Your dashboard is ready with today&apos;s numbers.</p>
+            <Link to="/dashboard" className="mt-7 inline-flex items-center gap-2 bg-accent text-on-accent font-bold py-3 px-7 rounded-lg hover:opacity-90">
+              Go to the dashboard <ArrowRight size={18} aria-hidden="true" />
+            </Link>
+          </>
+        ) : (
+          <>
+            <p className="mt-3 text-muted max-w-xl mx-auto">Create a free account to open your dashboard, Prices and Strategies, and chat with TILT-ee.</p>
+            <div className="mt-7 flex flex-col sm:flex-row gap-3 justify-center">
+              <Link to="/register" className="inline-flex items-center justify-center gap-2 bg-accent text-on-accent font-bold py-3 px-7 rounded-lg hover:opacity-90">
+                Create a free account <ArrowRight size={18} aria-hidden="true" />
+              </Link>
+              <Link to="/login" className="inline-flex items-center justify-center py-3 px-7 rounded-lg font-semibold border hover:bg-surface-2 hover:border-accent/60">
+                Log in
+              </Link>
+            </div>
+          </>
+        )}
         <p className="mt-6 text-xs text-muted">TILT.ai displays information only. It offers no trading and is not investment advice.</p>
       </section>
     </div>

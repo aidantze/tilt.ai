@@ -13,7 +13,7 @@ const LOGO_ON_DARK = '/brand/logo-on-dark.png';
 
 /** Every page is always listed. Members-only pages show a lock when logged out. */
 export const NAV_LINKS = [
-  { to: '/dashboard', label: 'Dashboard', membersOnly: false },
+  { to: '/dashboard', label: 'Dashboard', membersOnly: true },
   { to: '/prices', label: 'Prices', membersOnly: true },
   { to: '/strategies', label: 'Strategies', membersOnly: true },
   { to: '/news', label: 'News', membersOnly: false },
@@ -49,7 +49,7 @@ export default function Header() {
   }, [profileOpen]);
 
   const close = () => { setMenuOpen(false); setProfileOpen(false); };
-  const handleLogout = () => { close(); logout(); navigate('/dashboard'); };
+  const handleLogout = () => { close(); logout(); navigate('/'); };
 
   const onDark = isLoggedIn;
   const logo = onDark || mode === 'dark' ? LOGO_ON_DARK : LOGO_LIGHT;

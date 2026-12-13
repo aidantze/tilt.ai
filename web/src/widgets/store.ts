@@ -22,13 +22,6 @@ const DEFAULT_MEMBER: Spec = [
   ['coin-table', undefined, { w: 8, h: 7 }],
 ];
 
-/** The fixed dashboard for visitors who aren't logged in. */
-export const DEFAULT_PUBLIC: Spec = [
-  ['market-sentiment', undefined, { w: 4, h: 5 }], ['fear-greed', { coin: 'MARKET' }, { w: 2, h: 5 }], ['breadth', undefined, { w: 2, h: 5 }],
-  ['top-news', { topic: 'ALL' }, { w: 4, h: 6 }], ['top-movers', undefined, { w: 4, h: 6 }],
-  ['coin-table', undefined, { w: 8, h: 7 }],
-];
-
 let seq = 0;
 const newId = (type: string) => `${type}-${++seq}`;
 
