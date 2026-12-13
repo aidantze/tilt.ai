@@ -606,4 +606,7 @@ your OK.
 - Gemini in `summary.py` with the template fallback and number check, plus the summary card.
 
 **Phase 9: Cleanup**
-- Remove Cloudinary images and mock data, update the README. (The lockfile is already committed.)
+- Done: logos served from `web/public/brand/` (no Cloudinary), home background drawn in code,
+  home-page previews use live data, React's default icons and the CRA manifest replaced,
+  README rewritten, GitHub Actions moved to Node 24 versions, and Netlify redeploys of the same
+  commit always build.

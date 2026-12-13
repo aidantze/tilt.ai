@@ -1,11 +1,12 @@
-import type { ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Activity, ArrowRight, BarChart3, CandlestickChart, Database, LineChart, Newspaper, RefreshCw, Sparkles } from 'lucide-react';
-import { useMarket } from '../api';
+import { useCoin, useCoinsIndex, useMarket, useNewsLatest } from '../api';
+import { num, pct, pctPlain, sentimentTone, signed, toneClass } from '../lib/format';
+import { rangeIndex } from './prices/ranges';
 import TiltBird from '../components/TiltBird';
 import { useAuth } from '../app/auth';
-
-const HERO_IMAGE = 'https://res.cloudinary.com/dg6nuqapw/image/upload/v1754459887/The_link_between_cryptocurrency_coding_and_market_behavior_txeox0.jpg';
+import HeroBackdrop from '../components/HeroBackdrop';
 
 function LivePulse() {
   const { data } = useMarket();
@@ -43,26 +44,59 @@ function FeatureSection({ eyebrow, title, icon, children, points, visual, flip =
   );
 }
 
-/* Decorative mock-ups drawn with CSS (no images to load). */
+/* Feature previews drawn with CSS from the live data (no images to load). */
+const CANDLE_DAYS = 14;
+
 function CandlesVisual() {
-  const candles = [[40, 62, 35, 70], [62, 55, 50, 68], [55, 72, 52, 78], [72, 66, 60, 75], [66, 80, 63, 86], [80, 74, 70, 84], [74, 90, 72, 95], [90, 84, 80, 93]];
+  const { data: btc } = useCoin('BTC');
+  const { data: index } = useCoinsIndex();
+  const view = useMemo(() => {
+    if (!btc) return null;
+    const o = btc.ohlcv;
+    const m = rangeIndex(o.date, '1M');
+    const monthClose = o.close.slice(m).filter((x): x is number => x != null);
+    const change = monthClose.length > 1 ? monthClose[monthClose.length - 1] / monthClose[0] - 1 : null;
+    let peak = -Infinity; let mdd = 0;
+    for (const c of monthClose) { peak = Math.max(peak, c); mdd = Math.min(mdd, c / peak - 1); }
+    const start = Math.max(0, o.date.length - CANDLE_DAYS);
+    const rows = o.date.slice(start).map((_, k) => {
+      const i = start + k;
+      const c = o.close[i];
+      const op = o.open[i] ?? (i > 0 ? o.close[i - 1] : c);
+      if (c == null || op == null) return null;
+      return { o: op, c, h: o.high[i] ?? Math.max(op, c), l: o.low[i] ?? Math.min(op, c) };
+    }).filter((r): r is { o: number; c: number; h: number; l: number } => r !== null);
+    const lo = Math.min(...rows.map((r) => r.l));
+    const hi = Math.max(...rows.map((r) => r.h));
+    const y = (x: number) => (hi > lo ? ((x - lo) / (hi - lo)) * 90 + 5 : 50);
+    return { change, mdd: monthClose.length ? mdd : null, candles: rows.map((r) => ({ o: y(r.o), c: y(r.c), l: y(r.l), h: y(r.h) })) };
+  }, [btc]);
+  const coin = index?.coins.find((c) => c.symbol === 'BTC');
   return (
     <div className="bg-surface rounded-2xl shadow-lg border p-6">
-      <div className="flex justify-between text-sm"><span className="font-semibold">BTC · 1M</span><span className="text-positive font-semibold">+8.4%</span></div>
-      <div className="mt-4 h-48 flex items-end justify-between gap-2">
-        {candles.map(([o, c, l, h], i) => {
+      <div className="flex justify-between text-sm">
+        <span className="font-semibold">BTC · last {CANDLE_DAYS} days</span>
+        {view ? <span className={`font-semibold ${toneClass(view.change)}`}>{pct(view.change)} <span className="text-muted font-normal">1M</span></span>
+          : <span className="skeleton h-4 w-16" />}
+      </div>
+      <div className="mt-4 h-48 flex items-end justify-between gap-1.5">
+        {view ? view.candles.map(({ o, c, l, h }, i) => {
           const up = c >= o;
           return (
             <div key={i} className="relative flex-1 h-full">
-              <div className={`absolute left-1/2 w-px -translate-x-1/2 ${up ? 'bg-positive' : 'bg-negative'}`} style={{ bottom: `${l}%`, height: `${h - l}%` }} />
-              <div className={`absolute inset-x-1 rounded-sm ${up ? 'bg-positive' : 'bg-negative'}`} style={{ bottom: `${Math.min(o, c)}%`, height: `${Math.max(3, Math.abs(c - o))}%` }} />
+              <div className={`absolute left-1/2 w-px -translate-x-1/2 ${up ? 'bg-positive' : 'bg-negative'}`} style={{ bottom: `${l}%`, height: `${Math.max(1, h - l)}%` }} />
+              <div className={`absolute inset-x-0.5 rounded-sm ${up ? 'bg-positive' : 'bg-negative'}`} style={{ bottom: `${Math.min(o, c)}%`, height: `${Math.max(2, Math.abs(c - o))}%` }} />
             </div>
           );
-        })}
+        }) : <div className="skeleton h-full w-full rounded-lg" />}
       </div>
       <div className="mt-4 grid grid-cols-3 gap-3 text-center text-xs">
-        {[['Volatility', '41%'], ['Sharpe', '1.2'], ['Max drawdown', '-18%']].map(([k, v]) => (
-          <div key={k} className="bg-surface-2 rounded-lg py-2"><p className="text-muted">{k}</p><p className="font-bold text-sm">{v}</p></div>
+        {([
+          ['Volatility (14 d)', pctPlain(coin?.volatility_14), ''],
+          ['7-day change', pct(coin?.return_7d), toneClass(coin?.return_7d)],
+          ['Max drawdown (1M)', pctPlain(view?.mdd), view?.mdd ? 'text-negative' : ''],
+        ] as const).map(([k, v, tone]) => (
+          <div key={k} className="bg-surface-2 rounded-lg py-2"><p className="text-muted">{k}</p><p className={`font-bold text-sm ${tone}`}>{v}</p></div>
         ))}
       </div>
     </div>
@@ -70,26 +104,26 @@ function CandlesVisual() {
 }
 
 function NewsVisual() {
-  const items: [string, string, string][] = [
-    ['ETF inflows hit a monthly high', '+0.62', 'text-positive'],
-    ['Exchange pauses withdrawals after outage', '-0.48', 'text-negative'],
-    ['Network upgrade scheduled for March', '+0.08', 'text-neutral'],
-  ];
+  const { data: market } = useMarket();
+  const { data: news } = useNewsLatest();
+  const s = market?.sentiment;
+  const items = (news?.articles ?? []).slice(0, 3);
+  const marker = s?.latest != null ? Math.min(98, Math.max(2, ((s.latest + 1) / 2) * 100)) : 50;
   return (
     <div className="bg-surface rounded-2xl shadow-lg border p-6 space-y-3">
       <div className="flex items-center justify-between">
         <span className="text-sm font-semibold">Market mood</span>
-        <span className="text-sm font-bold text-positive">Greed · 0.31</span>
+        {s ? <span className={`text-sm font-bold ${sentimentTone(s.label)}`}>{s.label} · {num(s.latest)}</span> : <span className="skeleton h-4 w-20" />}
       </div>
       <div className="h-2 rounded-full bg-gradient-to-r from-negative via-neutral-fill to-positive relative">
-        <span className="absolute -top-1 h-4 w-1.5 rounded bg-fg" style={{ left: '65%' }} />
+        <span className="absolute -top-1 h-4 w-1.5 rounded bg-fg -translate-x-1/2 transition-all" style={{ left: `${marker}%` }} />
       </div>
-      {items.map(([t, s, c]) => (
-        <div key={t} className="flex items-start justify-between gap-3 border-t pt-3">
-          <p className="text-sm font-medium">{t}</p>
-          <span className={`text-sm font-bold tabular-nums ${c}`}>{s}</span>
+      {items.length ? items.map((a) => (
+        <div key={a.id} className="flex items-start justify-between gap-3 border-t pt-3">
+          <p className="text-sm font-medium line-clamp-2">{a.title}</p>
+          <span className={`text-sm font-bold tabular-nums ${toneClass(a.sentiment.compound)}`}>{signed(a.sentiment.compound)}</span>
         </div>
-      ))}
+      )) : [0, 1, 2].map((i) => <div key={i} className="skeleton h-10 rounded-md" />)}
     </div>
   );
 }
@@ -100,6 +134,7 @@ function ChatVisual() {
       <div className="flex items-center gap-2 border-b pb-3">
         <span className="h-8 w-8 rounded-full bg-accent text-on-accent flex items-center justify-center"><TiltBird size={20} /></span>
         <span className="font-semibold text-sm">TILT-ee</span>
+        <span className="ml-auto text-xs text-muted">Example</span>
       </div>
       <div className="mt-4 space-y-3 text-sm">
         <p className="bg-surface-2 rounded-2xl rounded-tl-sm px-3 py-2 w-fit max-w-[85%]">Hi! I&apos;m TILT-ee. Ask me about any chart on your dashboard.</p>
@@ -125,9 +160,9 @@ export default function LandingPage() {
   return (
     <div>
       <section className="relative overflow-hidden">
-        {/* Background photo, slightly blurred (scaled up so the blurred edges stay off-screen). */}
-        <div className="absolute inset-0 bg-cover bg-center scale-105 blur-[3px]" style={{ backgroundImage: `url("${HERO_IMAGE}")` }} aria-hidden="true" />
-        <div className="absolute inset-0 bg-brand/80" aria-hidden="true" />
+        {/* Background drawn in code, slightly blurred (scaled up so the blurred edges stay off-screen). */}
+        <HeroBackdrop className="absolute inset-0 h-full w-full scale-105 blur-[3px]" />
+        <div className="absolute inset-0 bg-brand/70" aria-hidden="true" />
         <div className="relative container mx-auto px-6 py-24 md:py-32 text-center text-white">
           <LivePulse />
           <h1 className="mt-6 text-4xl sm:text-5xl md:text-6xl font-extrabold">Navigate crypto with clarity.</h1>

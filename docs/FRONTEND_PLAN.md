@@ -70,6 +70,10 @@ made up). Login is fake: any email and password work, and the 2-step code is `12
   Back returns to the previous page, price chart ⋯ menu (full screen, PNG, OHLCV CSV, copy,
   ask TILT-ee), calendar-based ranges with YTD, strategy colours when highlighted, level
   default dashboard rows, slightly blurred home hero.
+- After PR 8: Contact Us page (form placeholder, OpenStreetMap), header lists every page with
+  locks on Prices/Strategies when logged out, red/green swap in Settings, Prices layout
+  tweaks, backup pipeline scheduler (Netlify).
+- Phase 9 cleanup: no Cloudinary or mock data left; README rewritten.
 
 ## Turning on TILT-ee and the AI summary (owner)
 

@@ -1,7 +1,9 @@
 # tilt.ai pipeline
 
-Collects crypto prices and news into a local Parquet store. Later phases add features,
-sentiment, models and the JSON export for the web app. See `../docs/ARCHITECTURE.md`.
+Collects crypto prices and news into a Parquet store, scores news sentiment, builds
+features, runs the walk-forward models and strategies, and exports the static JSON API the
+web app reads (`api/v1/`). Runs hourly and daily in GitHub Actions. See
+`../docs/ARCHITECTURE.md`.
 
 ## Setup
 
@@ -16,8 +18,8 @@ cp .env.example .env   # then paste your keys into .env
 |---|---|---|
 | `COINGECKO_DEMO_API_KEY` | prices, coin list | coingecko.com → Developer Dashboard → Demo → Add New Key |
 | `GNEWS_API_KEY` | news | gnews.io → Dashboard |
-| `HF_TOKEN` | optional, model downloads (Phase 3) | huggingface.co/settings/tokens (Read) |
-| `GEMINI_API_KEY` | AI summary (Phase 8) | aistudio.google.com/api-keys |
+| `HF_TOKEN` | optional, faster model downloads | huggingface.co/settings/tokens (Read) |
+| `GEMINI_API_KEY` | daily AI summary (only with `TILT_GEMINI_SUMMARY=1`) | aistudio.google.com/api-keys |
 
 Kraken needs no key. Without a CoinGecko key the pipeline falls back to CoinGecko's
 keyless API, which is limited to ~5 calls/min and much slower.
@@ -34,7 +36,7 @@ Check your keys (prints only set/missing and ok/failed, never the values; uses 1
 # First load: coin list, 365 days of daily prices, 30 days of news (~35 GNews requests)
 .venv/bin/python -m tilt_pipeline backfill
 
-# Incremental updates (what the scheduled jobs will run)
+# Incremental updates (what the scheduled jobs run)
 .venv/bin/python -m tilt_pipeline ingest --job hourly
 .venv/bin/python -m tilt_pipeline ingest --job daily
 
@@ -98,13 +100,18 @@ search and article pages), `strategies.json` and `summary.json`.
   failed check or invalid file leaves the previous files untouched.
 - `meta.json` lists each file's etag. A file whose content didn't change keeps its old
   `updated_at`, so the frontend only refetches what changed.
-- `summary.json` is a template built from the computed numbers until Phase 8 adds Gemini.
+- `summary.json` is written by Gemini once a day when `TILT_GEMINI_SUMMARY=1` and a key is
+  set (cached and reused by the hourly runs); otherwise, or if Gemini fails, it's a template
+  built from the computed numbers.
 
 ## Automation (GitHub Actions)
 
 - `.github/workflows/pipeline.yml` runs `ingest --job hourly` at :23 every hour and
   `ingest --job daily` at 00:41 UTC, plus a manual Run button (hourly, daily or backfill).
   Schedules only run once the workflow is on `main`.
+- A Netlify scheduled function also starts it at the same times (GitHub's schedule is
+  unreliable). Automatic runs skip themselves if that slot already ran
+  (`scripts/should_run.py`).
 - Each run restores the store from the `data` branch, runs the pipeline, and if checks and
   export pass, force-pushes a single snapshot commit (`store/` + `api/v1/`) back to `data`
   with `scripts/data_branch.sh`. A failed run pushes nothing. Each run's store is also kept
