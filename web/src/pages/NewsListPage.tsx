@@ -6,6 +6,7 @@ import ArticleCard from '../components/news/ArticleCard';
 import DataFreshness from '../components/DataFreshness';
 import NewsMoodPanel from '../components/news/NewsMoodPanel';
 import { shortDate } from '../lib/format';
+import { autoLoads } from '../lib/news';
 import { applyFilters, filterCount, matchSources, readFilters, writeFilters, RANGES, type NewsFilters } from '../lib/newsFilters';
 import FilterMenu from '../components/news/FilterMenu';
 import NewsSearch, { type SearchPick } from '../components/news/NewsSearch';
@@ -100,8 +101,10 @@ export default function NewsListPage() {
   const grid = (searching ? results : rest.slice(2)).slice(0, shown);
   const total = searching ? results.length : Math.max(0, results.length - 3);
   const more = total > shown;
+  // Batches loaded so far (by scrolling or the button); counting restarts when the filters change.
+  const nextLoad = (shown - PAGE) / PAGE + 1;
   useEffect(() => {
-    if (!nearEnd || !more || loadingMore) return;
+    if (!nearEnd || !more || loadingMore || !autoLoads(nextLoad)) return;
     setLoadingMore(true);
     const t = window.setTimeout(() => { setShown((n) => n + PAGE); setLoadingMore(false); }, LOAD_DELAY_MS);
     return () => { window.clearTimeout(t); setLoadingMore(false); };

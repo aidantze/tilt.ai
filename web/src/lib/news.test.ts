@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { fromLatest, type IndexArticle } from '../api';
-import { articlesAbout, dedupeArticles, moveSince, relatedArticles, searchArticles } from './news';
+import { articlesAbout, autoLoads, dedupeArticles, moveSince, relatedArticles, searchArticles } from './news';
 
 const art = (id: string, title: string, symbols: string[], day: number, extra: Partial<IndexArticle> = {}): IndexArticle => ({
   id, title, snippet: '', url: `https://example.com/${id}`, source: 'Example', image_url: null,
@@ -88,4 +88,9 @@ describe('dedupeArticles', () => {
     const list = [art('Bitcoin price today', 'A', '2026-12-12T10:00:00Z'), art('Bitcoin price today', 'B', '2026-11-01T10:00:00Z')];
     expect(dedupeArticles(list)).toHaveLength(2);
   });
+});
+
+it('autoLoads pauses on the 10th load and every 5th after', () => {
+  const manual = Array.from({ length: 30 }, (_, i) => i + 1).filter((n) => !autoLoads(n));
+  expect(manual).toEqual([10, 15, 20, 25, 30]);
 });

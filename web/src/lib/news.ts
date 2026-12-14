@@ -94,3 +94,7 @@ export function dedupeArticles<T extends Dedupable>(articles: T[]): T[] {
   for (const clusters of groups.values()) for (const c of clusters) keep.add(c.reduce((best, a) => (better(a, best) < 0 ? a : best)));
   return articles.filter((a) => keep.has(a));
 }
+
+/** Whether the nth batch of older stories may load by itself as the reader scrolls. The 10th, 15th,
+ * 20th… wait for "Show more", so the reader can reach the footer. */
+export const autoLoads = (n: number) => n < 10 || (n - 10) % 5 !== 0;
