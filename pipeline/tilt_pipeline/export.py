@@ -23,6 +23,7 @@ import pandas as pd
 
 from . import strategies as strat
 from .config import PIPELINE_DIR
+from .dedupe import dedupe_articles
 from .model import MODELS
 from .sentiment import label_for
 from .store import Store
@@ -134,11 +135,13 @@ class Inputs:
         s = self.snapshots
         return s[s["snapshot_at"] == s["snapshot_at"].max()].set_index("symbol")
 
-    def scored_news(self) -> pd.DataFrame:
-        """news + sentiment, newest first, with the symbols each article is tagged with."""
+    def scored_news(self, unique: bool = False) -> pd.DataFrame:
+        """news + sentiment, newest first, with the symbols each article is tagged with.
+        `unique` drops syndicated copies of a story, for sentiment averages and counts."""
         if self.news.empty:
             return pd.DataFrame()
-        n = self.news.merge(self.sentiment, on="article_id", how="inner")
+        news = dedupe_articles(self.news) if unique else self.news
+        n = news.merge(self.sentiment, on="article_id", how="inner")
         if not self.tags.empty:
             sy = self.tags.groupby("article_id").agg(symbols=("symbol", list),
                                                       is_macro=("is_macro", "any"))
@@ -158,7 +161,7 @@ def _coin_rows(inp: Inputs) -> pd.DataFrame:
         if not inp.features.empty else pd.DataFrame()
     rows = []
     week_ago = (inp.now.tz_localize(None).normalize() - pd.Timedelta(days=7))
-    news = inp.scored_news()
+    news = inp.scored_news(unique=True)
     recent = news[news["published_at"] >= inp.now - pd.Timedelta(days=7)] if not news.empty else news
     preds = inp.predictions
     sig_date = preds["date"].max() if not preds.empty else None
@@ -217,7 +220,7 @@ def _num(x) -> float:
 
 
 def market(inp: Inputs, coins: pd.DataFrame) -> dict:
-    news = inp.scored_news()
+    news = inp.scored_news(unique=True)
     def window_mean(start, end):
         if news.empty:
             return None, 0

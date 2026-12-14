@@ -1,7 +1,8 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import type { IndexArticle } from '../../api';
 import { useMarket } from '../../api';
-import { num, signed, sentimentTone, toneClass } from '../../lib/format';
+import { num, shortDate, signed, sentimentTone, toneClass } from '../../lib/format';
+import { sentimentLabel } from '../../lib/stats';
 
 const DAY_MS = 24 * 3600 * 1000;
 
@@ -10,6 +11,7 @@ const DAY_MS = 24 * 3600 * 1000;
  * two-week trend. */
 export default function NewsMoodPanel({ articles }: { articles: IndexArticle[] }) {
   const { data: market, isPending } = useMarket();
+  const [active, setActive] = useState<number | null>(null);
   const s = market?.sentiment;
 
   const mix = useMemo(() => {
@@ -70,16 +72,35 @@ export default function NewsMoodPanel({ articles }: { articles: IndexArticle[] }
 
           {trend.length > 1 && (
             <div className="flex-1 flex flex-col pt-5">
-              <p className="text-xs text-muted">Last {trend.length} days</p>
-              <div className="relative mt-1.5 flex-1 min-h-20 flex items-center gap-1" role="img"
-                aria-label={`Daily news sentiment for the last ${trend.length} days, latest ${num(s.latest)}`}>
+              <p className="text-xs text-muted h-4" aria-live="polite">
+                {active != null && dates[active] ? (
+                  <>
+                    <span className="font-semibold text-fg">{shortDate(dates[active])}</span>
+                    {' · '}
+                    {trend[active] == null ? 'no stories' : (
+                      <span className={`font-semibold tabular-nums ${sentimentTone(sentimentLabel(trend[active]))}`}>
+                        {signed(trend[active])} {sentimentLabel(trend[active])}
+                      </span>
+                    )}
+                  </>
+                ) : `Last ${trend.length} days · hover a bar for the day’s score`}
+              </p>
+              <div className="relative mt-1.5 flex-1 min-h-20 flex items-center gap-1" role="group"
+                aria-label={`Daily news sentiment for the last ${trend.length} days, latest ${num(s.latest)}`}
+                onMouseLeave={() => setActive(null)}>
                 <span className="absolute inset-x-0 top-1/2 border-t border-dashed border-line" aria-hidden="true" />
-                {trend.map((v, i) => (
-                  <span key={dates[i] ?? i} className="flex-1 h-full flex flex-col justify-center" title={`${dates[i]}: ${signed(v)}`}>
-                    <span className={`block rounded-sm ${v == null ? 'bg-surface-2' : v >= 0 ? 'bg-positive/60 self-stretch' : 'bg-negative/60 self-stretch'}`}
-                      style={{ height: `${Math.max(4, Math.min(50, Math.abs(v ?? 0) * 100))}%`, transform: v != null && v < 0 ? 'translateY(50%)' : 'translateY(-50%)' }} />
-                  </span>
-                ))}
+                {trend.map((v, i) => {
+                  const on = active === i;
+                  const label = dates[i] ? `${shortDate(dates[i])}: ${v == null ? 'no stories' : `${signed(v)} ${sentimentLabel(v)}`}` : '';
+                  return (
+                    <span key={dates[i] ?? i} tabIndex={0} aria-label={label}
+                      className={`relative flex-1 h-full flex flex-col justify-center rounded cursor-default outline-none focus-visible:ring-2 focus-visible:ring-accent ${on ? 'bg-surface-2' : ''}`}
+                      onMouseEnter={() => setActive(i)} onFocus={() => setActive(i)} onBlur={() => setActive(null)}>
+                      <span className={`block rounded-sm transition-opacity ${v == null ? 'bg-surface-2' : v >= 0 ? 'bg-positive self-stretch' : 'bg-negative self-stretch'} ${v == null ? '' : on ? 'opacity-100' : 'opacity-60'}`}
+                        style={{ height: `${Math.max(4, Math.min(50, Math.abs(v ?? 0) * 100))}%`, transform: v != null && v < 0 ? 'translateY(50%)' : 'translateY(-50%)' }} />
+                    </span>
+                  );
+                })}
               </div>
             </div>
           )}
