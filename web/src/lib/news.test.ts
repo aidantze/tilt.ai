@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { fromLatest, type IndexArticle } from '../api';
-import { articlesAbout, moveSince, relatedArticles, searchArticles } from './news';
+import { articlesAbout, dedupeArticles, moveSince, relatedArticles, searchArticles } from './news';
 
 const art = (id: string, title: string, symbols: string[], day: number, extra: Partial<IndexArticle> = {}): IndexArticle => ({
   id, title, snippet: '', url: `https://example.com/${id}`, source: 'Example', image_url: null,
@@ -63,5 +63,29 @@ describe('moveSince', () => {
   });
   it('returns null for a story older than the price history', () => {
     expect(moveSince(dates, closes, '2026-11-30T00:00:00Z')).toBeNull();
+  });
+});
+
+describe('dedupeArticles', () => {
+  const art = (title: string, source: string | null, published_at: string, image_url: string | null = 'x.jpg') => ({ title, source, published_at, image_url });
+  it('keeps one article per headline, from the most trusted source', () => {
+    const list = [
+      art('Bitcoin ETFs draw $527M!', 'EUROPE SAYS', '2026-12-12T07:59:09Z'),
+      art('Bitcoin ETFs draw $527m', 'Crypto News', '2026-12-12T06:32:14Z'),
+      art('Something else', 'Decrypt', '2026-12-12T05:00:00Z'),
+    ];
+    expect(dedupeArticles(list).map((a) => a.source)).toEqual(['Crypto News', 'Decrypt']);
+  });
+  it('with no trusted source, prefers a picture, then the earliest', () => {
+    const list = [
+      art('Same story', 'Paper A', '2026-12-12T10:00:00Z'),
+      art('Same story', 'Paper B', '2026-12-12T09:00:00Z', null),
+      art('Same story', 'Paper C', '2026-12-12T11:00:00Z'),
+    ];
+    expect(dedupeArticles(list).map((a) => a.source)).toEqual(['Paper A']);
+  });
+  it('keeps the same headline when it is weeks apart', () => {
+    const list = [art('Bitcoin price today', 'A', '2026-12-12T10:00:00Z'), art('Bitcoin price today', 'B', '2026-11-01T10:00:00Z')];
+    expect(dedupeArticles(list)).toHaveLength(2);
   });
 });

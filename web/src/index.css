@@ -88,6 +88,17 @@
   }
 }
 
+/* Indeterminate loading bar: an accent segment panning across a track */
+.loading-bar { position: relative; overflow: hidden; height: 4px; border-radius: 9999px; background: rgb(var(--c-surface-2)); }
+.loading-bar::before {
+  content: ''; position: absolute; inset: 0 auto 0 0; width: 35%; border-radius: inherit;
+  background: rgb(var(--c-accent)); animation: loading-pan 1.1s ease-in-out infinite;
+}
+@keyframes loading-pan {
+  from { transform: translateX(-100%); }
+  to   { transform: translateX(290%); }
+}
+
 @keyframes skeleton-sweep {
   from { background-position: 120% 0; }
   to   { background-position: -120% 0; }

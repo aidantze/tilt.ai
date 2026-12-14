@@ -5,6 +5,7 @@ import { useCoin, useCoinsIndex, useMarket, useNewsLatest, useStrategies, useSum
 import { STRATEGY_NAMES, useStrategyColors, type StrategyId } from '../widgets/library/shared';
 import { num, pct, pctPlain, sentimentTone, signed, toneClass } from '../lib/format';
 import { rangeIndex } from './prices/ranges';
+import { dedupeArticles } from '../lib/news';
 import TiltBird from '../components/TiltBird';
 import { useAuth } from '../app/auth';
 import HeroBackdrop from '../components/HeroBackdrop';
@@ -108,7 +109,7 @@ function NewsVisual() {
   const { data: market } = useMarket();
   const { data: news } = useNewsLatest();
   const s = market?.sentiment;
-  const items = (news?.articles ?? []).slice(0, 3);
+  const items = dedupeArticles(news?.articles ?? []).slice(0, 3);
   const marker = s?.latest != null ? Math.min(98, Math.max(2, ((s.latest + 1) / 2) * 100)) : 50;
   return (
     <div className="bg-surface rounded-2xl shadow-lg border p-6 space-y-3">

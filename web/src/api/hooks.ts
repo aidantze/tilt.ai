@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
+import { dedupeArticles } from '../lib/news';
 import { fetchJson } from './client';
 import { META_POLL_MS } from './config';
 import type {
@@ -49,18 +50,21 @@ export function fromLatest(a: NewsLatest['articles'][number]): IndexArticle {
 
 /** Every stored article (up to 180 days). Until the pipeline has published news/index.json,
  * falls back to the newest 200 from news/latest.json; `complete` says which one you got. */
-export function useNewsIndex(): { articles: IndexArticle[] | undefined; complete: boolean; isPending: boolean; isError: boolean } {
+/** News archive with duplicate stories removed (`articles`); `all` keeps every article, for opening one by id. */
+export function useNewsIndex(): { articles: IndexArticle[] | undefined; all: IndexArticle[] | undefined; complete: boolean; isPending: boolean; isError: boolean } {
   const meta = useMeta();
   const hasIndex = Boolean(meta.data?.files['news/index.json']);
   const index = useApiFile<NewsIndex>(hasIndex ? 'news/index.json' : null);
   const latest = useApiFile<NewsLatest>(meta.data && !hasIndex ? 'news/latest.json' : null);
   const source = hasIndex ? index : latest;
-  const articles = useMemo(() => {
+  const all = useMemo(() => {
     if (hasIndex) return index.data?.articles;
     return latest.data?.articles.map(fromLatest);
   }, [hasIndex, index.data, latest.data]);
+  const articles = useMemo(() => all && dedupeArticles(all), [all]);
   return {
     articles,
+    all,
     complete: hasIndex,
     isPending: meta.isPending || (source.isPending && !articles),
     isError: meta.isError || source.isError,

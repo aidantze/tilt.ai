@@ -1,20 +1,24 @@
-import { useDeferredValue, useEffect, useMemo, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Search, X } from 'lucide-react';
 import { useNewsIndex } from '../api';
 import ArticleCard from '../components/news/ArticleCard';
 import DataFreshness from '../components/DataFreshness';
+import NewsMoodPanel from '../components/news/NewsMoodPanel';
 import { shortDate } from '../lib/format';
 import { searchArticles } from '../lib/news';
 import { filterByTopic } from '../widgets/library/news';
 
 const PAGE = 24;
+/** Short pause so the loading bar is seen before the next batch appears. */
+const LOAD_DELAY_MS = 450;
 
 function Skeletons() {
   return (
     <div role="status" aria-label="Loading news" className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-      <div className="skeleton h-80 sm:col-span-2 lg:row-span-2 lg:h-auto rounded-xl" />
-      {Array.from({ length: 5 }, (_, i) => <div key={i} className="skeleton h-64 rounded-xl" />)}
+      <div className="skeleton h-80 sm:col-span-2 lg:h-[28rem] rounded-xl" />
+      <div className="skeleton h-80 lg:h-[28rem] rounded-xl" />
+      {Array.from({ length: 3 }, (_, i) => <div key={i} className="skeleton h-64 rounded-xl" />)}
     </div>
   );
 }
@@ -43,12 +47,32 @@ export default function NewsListPage() {
   const results = useMemo(() => searchArticles(filterByTopic(articles ?? [], topic), deferredQ), [articles, topic, deferredQ]);
   useEffect(() => setShown(PAGE), [deferredQ, topic]);
 
+  // Infinite scroll: when the marker under the list comes near the screen, load the next batch.
+  // "Show more" stays as a fallback.
+  const sentinel = useRef<HTMLDivElement>(null);
+  const [nearEnd, setNearEnd] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  useEffect(() => {
+    const el = sentinel.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(([e]) => setNearEnd(e.isIntersecting), { rootMargin: '600px 0px' });
+    io.observe(el);
+    return () => io.disconnect();
+  });
+
   const oldest = articles?.reduce((m, a) => (a.published_at < m ? a.published_at : m), articles[0]?.published_at ?? '');
   const searching = deferredQ.trim() !== '' || topic !== 'ALL';
   const [lead, ...rest] = results;
-  const side = searching ? [] : rest.slice(0, 2);
+  const side = searching ? [] : rest.slice(0, 3);
   const grid = (searching ? results : rest.slice(2)).slice(0, shown);
   const total = searching ? results.length : Math.max(0, results.length - 3);
+  const more = total > shown;
+  useEffect(() => {
+    if (!nearEnd || !more || loadingMore) return;
+    setLoadingMore(true);
+    const t = window.setTimeout(() => { setShown((n) => n + PAGE); setLoadingMore(false); }, LOAD_DELAY_MS);
+    return () => { window.clearTimeout(t); setLoadingMore(false); };
+  }, [nearEnd, more, shown]);
 
   const chip = (value: string, label: string) => (
     <button key={value} type="button" onClick={() => setParam('topic', value, 'ALL')} aria-pressed={topic === value}
@@ -103,23 +127,37 @@ export default function NewsListPage() {
       ) : (
         <>
           {!searching && lead && (
-            <section aria-label="Top stories" className="grid gap-5 lg:grid-cols-3 mb-8">
-              <div className="lg:col-span-2"><ArticleCard article={lead} size="feature" /></div>
-              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-1">
-                {side.map((a) => <ArticleCard key={a.id} article={a} size="large" />)}
+            <section aria-label="Top stories" className="mb-8 space-y-5">
+              <div className="grid gap-5 lg:grid-cols-3">
+                <div className="lg:col-span-2"><ArticleCard article={lead} size="feature" /></div>
+                <NewsMoodPanel articles={articles} />
+              </div>
+              {/* Two featured stories, or three on wide screens (the third joins "More stories" otherwise). */}
+              <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                {side.map((a, i) => <div key={a.id} className={i === 2 ? 'hidden xl:block' : ''}><ArticleCard article={a} size="large" /></div>)}
               </div>
             </section>
           )}
           <section aria-label={searching ? 'Search results' : 'More stories'}>
             {!searching && <h2 className="text-lg font-bold mb-4">More stories</h2>}
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {grid.map((a) => <ArticleCard key={a.id} article={a} />)}
+              {grid.map((a, i) => (
+                <div key={a.id} className={!searching && i === 0 ? 'xl:hidden' : ''}><ArticleCard article={a} /></div>
+              ))}
             </div>
-            {total > shown && (
-              <div className="mt-8 text-center">
-                <button type="button" onClick={() => setShown((n) => n + PAGE)} className="px-5 py-2.5 rounded-lg border font-semibold hover:bg-surface-2">
-                  Show more ({total - shown} left)
-                </button>
+            <div ref={sentinel} aria-hidden="true" />
+            {more && (
+              <div className="mt-8 flex flex-col items-center gap-4">
+                {loadingMore ? (
+                  <div role="status" className="w-full max-w-xs text-center">
+                    <div className="loading-bar" />
+                    <p className="mt-2 text-xs text-muted">Loading older stories…</p>
+                  </div>
+                ) : (
+                  <button type="button" onClick={() => setShown((n) => n + PAGE)} className="px-5 py-2.5 rounded-lg border font-semibold hover:bg-surface-2 hover:border-accent/60">
+                    Show more ({total - shown} left)
+                  </button>
+                )}
               </div>
             )}
           </section>
