@@ -8,12 +8,12 @@ import ThemeToggle from './ThemeToggle';
 import GlobalSearch from './GlobalSearch';
 import Modal from './ui/Modal';
 
-const LOGO_LIGHT = 'https://res.cloudinary.com/dg6nuqapw/image/upload/v1754529036/tilt.ai_logo_transparent_jodeqx.png';
-const LOGO_ON_DARK = 'https://res.cloudinary.com/dg6nuqapw/image/upload/v1754459555/tilt.ai_logo_copy_milji0.png';
+const LOGO_LIGHT = '/brand/logo.png';
+const LOGO_ON_DARK = '/brand/logo-on-dark.png';
 
 /** Every page is always listed. Members-only pages show a lock when logged out. */
 export const NAV_LINKS = [
-  { to: '/dashboard', label: 'Dashboard', membersOnly: false },
+  { to: '/dashboard', label: 'Dashboard', membersOnly: true },
   { to: '/prices', label: 'Prices', membersOnly: true },
   { to: '/strategies', label: 'Strategies', membersOnly: true },
   { to: '/news', label: 'News', membersOnly: false },
@@ -49,7 +49,7 @@ export default function Header() {
   }, [profileOpen]);
 
   const close = () => { setMenuOpen(false); setProfileOpen(false); };
-  const handleLogout = () => { close(); logout(); navigate('/dashboard'); };
+  const handleLogout = () => { close(); logout(); navigate('/'); };
 
   const onDark = isLoggedIn;
   const logo = onDark || mode === 'dark' ? LOGO_ON_DARK : LOGO_LIGHT;

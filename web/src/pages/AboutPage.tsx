@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Brain, Clock, Database, LineChart, Newspaper, ShieldAlert } from 'lucide-react';
 import TiltBird from '../components/TiltBird';
+import { useAuth } from '../app/auth';
 
 function Card({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) {
   return (
@@ -16,6 +17,7 @@ function Card({ icon, title, children }: { icon: ReactNode; title: string; child
 }
 
 export default function AboutPage() {
+  const { isLoggedIn } = useAuth();
   return (
     <div className="container mx-auto px-6 py-12 max-w-5xl">
       <header className="max-w-3xl">
@@ -68,7 +70,9 @@ export default function AboutPage() {
       </section>
 
       <div className="mt-12 text-center">
-        <Link to="/dashboard" className="inline-flex bg-accent text-on-accent font-bold py-3 px-7 rounded-lg hover:opacity-90">Explore the dashboard</Link>
+        {isLoggedIn
+          ? <Link to="/dashboard" className="inline-flex bg-accent text-on-accent font-bold py-3 px-7 rounded-lg hover:opacity-90">Explore the dashboard</Link>
+          : <Link to="/register" className="inline-flex bg-accent text-on-accent font-bold py-3 px-7 rounded-lg hover:opacity-90">Create a free account</Link>}
       </div>
     </div>
   );

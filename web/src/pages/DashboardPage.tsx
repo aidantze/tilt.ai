@@ -1,15 +1,12 @@
-import { useCallback, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Check, LayoutGrid, Lock, Plus, RotateCcw } from 'lucide-react';
-import { useAuth } from '../app/auth';
+import { useCallback, useState } from 'react';
+import { Check, LayoutGrid, Plus, RotateCcw } from 'lucide-react';
 import { useToast } from '../components/ui/Toast';
 import DataFreshness from '../components/DataFreshness';
 import AddWidgetModal from '../widgets/AddWidgetModal';
 import DashboardGrid from '../widgets/DashboardGrid';
 import ExpandedWidget from '../widgets/ExpandedWidget';
 import { WIDGET_BY_TYPE } from '../widgets/catalog';
-import { buildDashboard, dashboardStore, DEFAULT_PUBLIC, useDashboard } from '../widgets/store';
-import type { WidgetConfig, WidgetInstance } from '../widgets/types';
+import { dashboardStore, useDashboard } from '../widgets/store';
 
 function MemberDashboard() {
   const { instances, layouts } = useDashboard();
@@ -81,33 +78,6 @@ function MemberDashboard() {
   );
 }
 
-function PublicDashboard() {
-  const initial = useMemo(() => buildDashboard(DEFAULT_PUBLIC), []);
-  const [instances, setInstances] = useState<WidgetInstance[]>(initial.instances);
-  const [expandedId, setExpandedId] = useState<string | null>(null);
-  const setConfig = (id: string, config: WidgetConfig) => setInstances((xs) => xs.map((i) => (i.id === id ? { ...i, config } : i)));
-  const expanded = instances.find((i) => i.id === expandedId) ?? null;
-  return (
-    <>
-      <PageTop
-        subtitle="Today’s crypto market at a glance. Click any widget to see it full screen."
-        actions={(
-          <Link to="/login?next=%2Fdashboard" className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border text-sm font-semibold hover:bg-surface-2">
-            <Lock size={16} aria-hidden="true" /> Log in to customise
-          </Link>
-        )}
-      />
-      <DashboardGrid instances={instances} layouts={initial.layouts} editMode={false} onConfigChange={setConfig} onExpand={setExpandedId} />
-      <ExpandedWidget
-        type={expanded?.type ?? null}
-        config={expanded?.config ?? {}}
-        onConfigChange={expanded ? (c) => setConfig(expanded.id, c) : undefined}
-        onClose={() => setExpandedId(null)}
-      />
-    </>
-  );
-}
-
 function PageTop({ subtitle, actions }: { subtitle: string; actions: React.ReactNode }) {
   return (
     <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
@@ -121,11 +91,11 @@ function PageTop({ subtitle, actions }: { subtitle: string; actions: React.React
   );
 }
 
+/** Members only (wrapped in RequireAuth in App.tsx). */
 export default function DashboardPage() {
-  const { isLoggedIn } = useAuth();
   return (
     <div className="container mx-auto px-4 sm:px-6 py-8">
-      {isLoggedIn ? <MemberDashboard /> : <PublicDashboard />}
+      <MemberDashboard />
     </div>
   );
 }

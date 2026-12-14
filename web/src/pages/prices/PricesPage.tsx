@@ -27,7 +27,7 @@ function CoinNews({ symbol }: { symbol: string }) {
     <section aria-labelledby="coin-news-h" className="bg-surface rounded-xl border shadow-sm p-5">
       <div className="flex items-baseline justify-between gap-2">
         <h2 id="coin-news-h" className="font-bold">{symbol} news</h2>
-        {list.length > 0 && <Link to={`/news?topic=${encodeURIComponent(symbol)}`} className="text-sm text-accent-fg hover:underline">All {symbol} news</Link>}
+        {list.length > 0 && <Link to={`/news?coin=${encodeURIComponent(symbol)}`} className="text-sm text-accent-fg hover:underline">All {symbol} news</Link>}
       </div>
       {isPending ? <div className="mt-3 space-y-3">{[0, 1, 2].map((i) => <div key={i} className="skeleton h-14" />)}</div>
         : list.length === 0 ? <p className="mt-3 text-sm text-muted">No recent stories mention {symbol}.</p>

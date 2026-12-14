@@ -78,9 +78,9 @@ function SentimentPanel({ a }: { a: IndexArticle }) {
 
 export default function NewsArticlePage() {
   const { articleId = '' } = useParams();
-  const { articles, complete, isPending, isError } = useNewsIndex();
+  const { articles, all, complete, isPending, isError } = useNewsIndex();
   const notify = useToast();
-  const article = articles?.find((a) => a.id === articleId);
+  const article = all?.find((a) => a.id === articleId);
   const related = useMemo(() => (article && articles ? relatedArticles(article, articles) : []), [article, articles]);
   const coins = article?.symbols.filter((s) => s !== 'MARKET') ?? [];
 

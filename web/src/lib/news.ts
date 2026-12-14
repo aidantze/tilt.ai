@@ -57,3 +57,44 @@ export function moveSince(dates: string[], closes: number[], publishedAt: string
   const now = closes[closes.length - 1];
   return { then, now, change: now / then - 1 };
 }
+
+/** Outlets preferred when the same story comes from several sources, most trusted first. */
+export const TRUSTED_SOURCES = [
+  'reuters', 'bloomberg', 'financial times', 'wall street journal', 'associated press', 'cnbc', 'fortune', 'forbes',
+  'coindesk', 'the block', 'decrypt', 'bitcoin magazine', 'cointelegraph', 'the economic times', 'livemint', 'crypto news',
+];
+
+type Dedupable = { title: string; source: string | null; image_url: string | null; published_at: string };
+
+const titleKey = (t: string) => norm(t).replace(/[^a-z0-9]+/g, ' ').trim();
+const trustRank = (source: string | null) => {
+  const s = (source ?? '').toLowerCase();
+  const i = TRUSTED_SOURCES.findIndex((t) => s.includes(t));
+  return i < 0 ? TRUSTED_SOURCES.length : i;
+};
+const DUP_WINDOW_MS = 3 * 24 * 3600 * 1000;
+
+/** One article per story: the same headline (ignoring case and punctuation) within 3 days counts as a
+ * duplicate. Keeps the most trusted source, then one with a picture, then the earliest. Order is kept. */
+export function dedupeArticles<T extends Dedupable>(articles: T[]): T[] {
+  const better = (a: T, b: T) =>
+    trustRank(a.source) - trustRank(b.source)
+    || Number(!a.image_url) - Number(!b.image_url)
+    || a.published_at.localeCompare(b.published_at);
+  const groups = new Map<string, T[][]>();
+  for (const a of articles) {
+    const key = titleKey(a.title);
+    const clusters = groups.get(key) ?? [];
+    const t = Date.parse(a.published_at);
+    const near = clusters.find((c) => c.some((x) => Math.abs(Date.parse(x.published_at) - t) <= DUP_WINDOW_MS));
+    if (near) near.push(a); else clusters.push([a]);
+    groups.set(key, clusters);
+  }
+  const keep = new Set<T>();
+  for (const clusters of groups.values()) for (const c of clusters) keep.add(c.reduce((best, a) => (better(a, best) < 0 ? a : best)));
+  return articles.filter((a) => keep.has(a));
+}
+
+/** Whether the nth batch of older stories may load by itself as the reader scrolls. The 10th, 15th,
+ * 20th… wait for "Show more", so the reader can reach the footer. */
+export const autoLoads = (n: number) => n < 10 || (n - 10) % 5 !== 0;

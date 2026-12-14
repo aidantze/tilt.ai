@@ -46,7 +46,7 @@ export default function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/login/verify" element={<VerifyPage />} />
           <Route path="/register" element={<RegisterPage />} />
-          <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/dashboard" element={<RequireAuth><DashboardPage /></RequireAuth>} />
           <Route path="/news" element={<NewsListPage />} />
           <Route path="/news/:articleId" element={<NewsArticlePage />} />
           <Route path="/about" element={<AboutPage />} />

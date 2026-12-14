@@ -4,6 +4,7 @@ import { ExternalLink, Sparkles } from 'lucide-react';
 import { useNewsLatest, useSummary, formatAgo } from '../../api';
 import type { NewsLatest } from '../../api';
 import { signed, sentimentTone } from '../../lib/format';
+import { dedupeArticles } from '../../lib/news';
 import { useWidgetExport } from '../exportContext';
 import type { WidgetProps } from '../types';
 import { Empty, WidgetStatus } from './shared';
@@ -28,7 +29,7 @@ export function SentimentChip({ score, label }: { score: number | null; label: s
 export function TopNews({ config, expanded }: WidgetProps) {
   const { data, isPending, isError } = useNewsLatest();
   const topic = config.topic ?? 'ALL';
-  const articles = useMemo(() => filterByTopic(data?.articles ?? [], topic).slice(0, expanded ? 30 : 8), [data, topic, expanded]);
+  const articles = useMemo(() => filterByTopic(dedupeArticles(data?.articles ?? []), topic).slice(0, expanded ? 30 : 8), [data, topic, expanded]);
   useWidgetExport(useMemo(() => ({
     table: { columns: ['published_at', 'source', 'title', 'sentiment', 'label', 'symbols', 'url'], rows: articles.map((a) => [a.published_at, a.source, a.title, a.sentiment.compound, a.sentiment.label, a.symbols.join(' '), a.url]) },
     json: { topic, headlines: articles.slice(0, 10).map((a) => ({ title: a.title, source: a.source, published_at: a.published_at, sentiment: a.sentiment.compound })) },
