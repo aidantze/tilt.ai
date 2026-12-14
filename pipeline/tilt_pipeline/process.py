@@ -18,6 +18,7 @@ import pandas as pd
 
 from . import features as feats
 from . import model, strategies
+from .dedupe import dedupe_articles
 from .ingest import StepResult, load_universe
 from .sentiment import HFScorer, VaderScorer, daily_sentiment, score_articles
 from .store import Store
@@ -51,7 +52,8 @@ def score_news(store: Store, hf_token: str = "", use_hf: bool = True,
 
     tags = tag_articles(news, load_universe(store))
     store.write("tags", tags)
-    daily = daily_sentiment(tags, sentiment, news)
+    # syndicated copies of one story count once in the daily averages
+    daily = daily_sentiment(tags, sentiment, dedupe_articles(news))
     # keep aggregates for days whose articles have been pruned (see ingest.prune_news)
     old = store.read("daily_sentiment")
     if not old.empty:
