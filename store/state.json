@@ -1,0 +1,4217 @@
+{
+  "news_cursor": "2026-12-26T07:22:22+00:00",
+  "runs": [
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-22T18:24:38.545149+00:00",
+      "seconds": 8.3,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 52,
+          "total": 12702,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 4,
+          "total": 1599,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 4,
+          "total": 1599,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-22T19:24:44.013600+00:00",
+      "seconds": 8.5,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 52,
+          "total": 12754,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 6,
+          "total": 1605,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 6,
+          "total": 1605,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-22T20:24:30.496312+00:00",
+      "seconds": 8.7,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 52,
+          "total": 12806,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 8,
+          "total": 1613,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 8,
+          "total": 1613,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-22T21:24:37.739438+00:00",
+      "seconds": 8.0,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 52,
+          "total": 12858,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 1,
+          "total": 1614,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 1,
+          "total": 1614,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-22T22:12:01.966112+00:00",
+      "seconds": 8.3,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 52,
+          "total": 12910,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 9,
+          "total": 1623,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 9,
+          "total": 1623,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-22T23:24:26.101438+00:00",
+      "seconds": 7.8,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 52,
+          "total": 12962,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 2,
+          "total": 1625,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 2,
+          "total": 1625,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-23T00:24:44.824232+00:00",
+      "seconds": 8.6,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 52,
+          "total": 13014,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 6,
+          "total": 1631,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 6,
+          "total": 1631,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "daily",
+      "finished_at": "2026-12-23T00:44:55.017082+00:00",
+      "seconds": 153.0,
+      "calls": {
+        "coingecko": {
+          "calls": 9,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 47,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "backfill_new_coins": {
+          "added": 0,
+          "total": 19092,
+          "warnings": []
+        },
+        "snapshot_markets": {
+          "added": 0,
+          "total": 13014,
+          "warnings": []
+        },
+        "update_daily_candles": {
+          "added": 52,
+          "total": 19144,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 3,
+          "total": 1634,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 3,
+          "total": 1634,
+          "warnings": []
+        },
+        "prune_news": {
+          "added": 0,
+          "total": 1634,
+          "warnings": []
+        },
+        "model": {
+          "added": 11868,
+          "total": 11868,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-23T02:24:45.420621+00:00",
+      "seconds": 9.7,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 52,
+          "total": 13066,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 10,
+          "total": 1644,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 10,
+          "total": 1644,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-23T03:24:40.852926+00:00",
+      "seconds": 9.3,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 52,
+          "total": 13118,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 11,
+          "total": 1655,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 11,
+          "total": 1655,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-23T04:24:50.126785+00:00",
+      "seconds": 9.4,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 52,
+          "total": 13170,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 10,
+          "total": 1665,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 10,
+          "total": 1665,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-23T05:24:33.437990+00:00",
+      "seconds": 8.2,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 52,
+          "total": 13222,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 10,
+          "total": 1675,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 10,
+          "total": 1675,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-23T06:24:43.381053+00:00",
+      "seconds": 8.8,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 52,
+          "total": 13274,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 3,
+          "total": 1678,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 3,
+          "total": 1678,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "daily",
+      "finished_at": "2026-12-23T06:37:40.642107+00:00",
+      "seconds": 147.4,
+      "calls": {
+        "coingecko": {
+          "calls": 9,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 47,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "backfill_new_coins": {
+          "added": 0,
+          "total": 19144,
+          "warnings": []
+        },
+        "snapshot_markets": {
+          "added": 0,
+          "total": 13274,
+          "warnings": []
+        },
+        "update_daily_candles": {
+          "added": 0,
+          "total": 19144,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 0,
+          "total": 1678,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 0,
+          "total": 1678,
+          "warnings": []
+        },
+        "prune_news": {
+          "added": 0,
+          "total": 1678,
+          "warnings": []
+        },
+        "model": {
+          "added": 11868,
+          "total": 11868,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-23T07:24:51.800308+00:00",
+      "seconds": 9.1,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 52,
+          "total": 13326,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 4,
+          "total": 1682,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 4,
+          "total": 1682,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-23T08:24:19.143166+00:00",
+      "seconds": 7.4,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 52,
+          "total": 13378,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 6,
+          "total": 1688,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 6,
+          "total": 1688,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-23T09:24:32.692264+00:00",
+      "seconds": 8.1,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 52,
+          "total": 13430,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 3,
+          "total": 1691,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 3,
+          "total": 1691,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-23T10:24:31.590997+00:00",
+      "seconds": 8.0,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 52,
+          "total": 13482,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 9,
+          "total": 1700,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 9,
+          "total": 1700,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-23T11:24:38.595787+00:00",
+      "seconds": 8.2,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 52,
+          "total": 13534,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 2,
+          "total": 1702,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 2,
+          "total": 1702,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-23T12:24:26.379871+00:00",
+      "seconds": 7.6,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 52,
+          "total": 13586,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 4,
+          "total": 1706,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 4,
+          "total": 1706,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-23T13:24:31.315632+00:00",
+      "seconds": 8.9,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 52,
+          "total": 13638,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 4,
+          "total": 1710,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 4,
+          "total": 1710,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-23T14:24:37.692419+00:00",
+      "seconds": 8.0,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 52,
+          "total": 13690,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 7,
+          "total": 1717,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 7,
+          "total": 1717,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-23T15:24:19.169089+00:00",
+      "seconds": 7.2,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 52,
+          "total": 13742,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 3,
+          "total": 1720,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 3,
+          "total": 1720,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-23T16:24:46.565618+00:00",
+      "seconds": 9.3,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 52,
+          "total": 13794,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 3,
+          "total": 1723,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 3,
+          "total": 1723,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-23T17:24:45.444235+00:00",
+      "seconds": 9.1,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 52,
+          "total": 13846,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 2,
+          "total": 1725,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 2,
+          "total": 1725,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-23T18:24:34.674826+00:00",
+      "seconds": 8.5,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 52,
+          "total": 13898,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 7,
+          "total": 1732,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 7,
+          "total": 1732,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-23T19:24:33.154143+00:00",
+      "seconds": 8.2,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 52,
+          "total": 13950,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 5,
+          "total": 1737,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 5,
+          "total": 1737,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-23T20:24:22.542183+00:00",
+      "seconds": 7.2,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 52,
+          "total": 14002,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 9,
+          "total": 1746,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 9,
+          "total": 1746,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-23T21:24:35.153219+00:00",
+      "seconds": 7.4,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 52,
+          "total": 14054,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 4,
+          "total": 1750,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 4,
+          "total": 1750,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-23T22:24:31.327877+00:00",
+      "seconds": 8.4,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 52,
+          "total": 14106,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 8,
+          "total": 1758,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 8,
+          "total": 1758,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-23T23:17:08.598067+00:00",
+      "seconds": 7.8,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 52,
+          "total": 14158,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 8,
+          "total": 1766,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 8,
+          "total": 1766,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-24T00:24:47.032493+00:00",
+      "seconds": 7.8,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 52,
+          "total": 14210,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 11,
+          "total": 1777,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 11,
+          "total": 1777,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "daily",
+      "finished_at": "2026-12-24T00:44:44.171006+00:00",
+      "seconds": 149.4,
+      "calls": {
+        "coingecko": {
+          "calls": 9,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 47,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "backfill_new_coins": {
+          "added": 0,
+          "total": 19144,
+          "warnings": []
+        },
+        "snapshot_markets": {
+          "added": 0,
+          "total": 14210,
+          "warnings": []
+        },
+        "update_daily_candles": {
+          "added": 52,
+          "total": 19196,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 5,
+          "total": 1782,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 5,
+          "total": 1782,
+          "warnings": []
+        },
+        "prune_news": {
+          "added": 0,
+          "total": 1782,
+          "warnings": []
+        },
+        "model": {
+          "added": 11920,
+          "total": 11920,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-24T02:24:19.740660+00:00",
+      "seconds": 7.4,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 52,
+          "total": 14262,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 10,
+          "total": 1792,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 10,
+          "total": 1792,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-24T03:24:45.328783+00:00",
+      "seconds": 9.3,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 52,
+          "total": 14314,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 9,
+          "total": 1801,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 9,
+          "total": 1801,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-24T04:24:45.774619+00:00",
+      "seconds": 7.7,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 52,
+          "total": 14366,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 10,
+          "total": 1811,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 10,
+          "total": 1811,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-24T05:25:16.393075+00:00",
+      "seconds": 10.6,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 52,
+          "total": 14418,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 11,
+          "total": 1822,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 11,
+          "total": 1822,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-24T06:24:31.820749+00:00",
+      "seconds": 7.9,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 52,
+          "total": 14470,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 11,
+          "total": 1833,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 11,
+          "total": 1833,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "daily",
+      "finished_at": "2026-12-24T06:48:57.544938+00:00",
+      "seconds": 177.0,
+      "calls": {
+        "coingecko": {
+          "calls": 9,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 47,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "backfill_new_coins": {
+          "added": 0,
+          "total": 19196,
+          "warnings": []
+        },
+        "snapshot_markets": {
+          "added": 0,
+          "total": 14470,
+          "warnings": []
+        },
+        "update_daily_candles": {
+          "added": 0,
+          "total": 19196,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 10,
+          "total": 1843,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 10,
+          "total": 1843,
+          "warnings": []
+        },
+        "prune_news": {
+          "added": 0,
+          "total": 1843,
+          "warnings": []
+        },
+        "model": {
+          "added": 11920,
+          "total": 11920,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-24T08:24:19.728561+00:00",
+      "seconds": 8.1,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 52,
+          "total": 14522,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 9,
+          "total": 1852,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 9,
+          "total": 1852,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-24T09:24:52.087533+00:00",
+      "seconds": 7.9,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 52,
+          "total": 14574,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 12,
+          "total": 1864,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 12,
+          "total": 1864,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-24T10:24:45.719343+00:00",
+      "seconds": 7.5,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 52,
+          "total": 14626,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 5,
+          "total": 1869,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 5,
+          "total": 1869,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-24T11:24:14.911920+00:00",
+      "seconds": 7.0,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 52,
+          "total": 14678,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 4,
+          "total": 1873,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 4,
+          "total": 1873,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-24T12:24:23.848582+00:00",
+      "seconds": 7.3,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 52,
+          "total": 14730,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 4,
+          "total": 1877,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 4,
+          "total": 1877,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-24T13:24:38.589033+00:00",
+      "seconds": 9.1,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 52,
+          "total": 14782,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 3,
+          "total": 1880,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 3,
+          "total": 1880,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-24T14:24:37.983704+00:00",
+      "seconds": 8.8,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 52,
+          "total": 14834,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 1,
+          "total": 1881,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 1,
+          "total": 1881,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-24T15:24:42.413409+00:00",
+      "seconds": 8.5,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 52,
+          "total": 14886,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 1,
+          "total": 1882,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 1,
+          "total": 1882,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-24T16:24:18.617370+00:00",
+      "seconds": 7.5,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 52,
+          "total": 14938,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 6,
+          "total": 1888,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 6,
+          "total": 1888,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-24T17:24:54.071892+00:00",
+      "seconds": 9.1,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 52,
+          "total": 14990,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 4,
+          "total": 1892,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 4,
+          "total": 1892,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-24T18:24:16.350656+00:00",
+      "seconds": 7.5,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 52,
+          "total": 15042,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 5,
+          "total": 1897,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 5,
+          "total": 1897,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-24T19:24:36.810761+00:00",
+      "seconds": 9.8,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 52,
+          "total": 15094,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 10,
+          "total": 1907,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 10,
+          "total": 1907,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-24T20:24:33.928925+00:00",
+      "seconds": 7.3,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 52,
+          "total": 15146,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 6,
+          "total": 1913,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 6,
+          "total": 1913,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-24T21:24:21.800446+00:00",
+      "seconds": 7.5,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 52,
+          "total": 15198,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 9,
+          "total": 1922,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 9,
+          "total": 1922,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-24T22:24:39.782718+00:00",
+      "seconds": 8.6,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 52,
+          "total": 15250,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 6,
+          "total": 1928,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 6,
+          "total": 1928,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-24T23:24:33.279474+00:00",
+      "seconds": 8.7,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 52,
+          "total": 15302,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 6,
+          "total": 1934,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 6,
+          "total": 1934,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-25T00:24:19.822130+00:00",
+      "seconds": 7.8,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 52,
+          "total": 15354,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 9,
+          "total": 1943,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 9,
+          "total": 1943,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "daily",
+      "finished_at": "2026-12-25T00:44:47.260969+00:00",
+      "seconds": 152.3,
+      "calls": {
+        "coingecko": {
+          "calls": 8,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 47,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "backfill_new_coins": {
+          "added": 0,
+          "total": 19196,
+          "warnings": []
+        },
+        "snapshot_markets": {
+          "added": 0,
+          "total": 15354,
+          "warnings": []
+        },
+        "update_daily_candles": {
+          "added": 51,
+          "total": 19247,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 7,
+          "total": 1950,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 7,
+          "total": 1950,
+          "warnings": []
+        },
+        "prune_news": {
+          "added": 0,
+          "total": 1950,
+          "warnings": []
+        },
+        "model": {
+          "added": 11741,
+          "total": 11741,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-25T02:24:47.455996+00:00",
+      "seconds": 9.6,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 51,
+          "total": 15405,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 13,
+          "total": 1963,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 13,
+          "total": 1963,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-25T03:24:36.328126+00:00",
+      "seconds": 8.7,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 51,
+          "total": 15456,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 11,
+          "total": 1974,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 11,
+          "total": 1974,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-25T04:24:42.473940+00:00",
+      "seconds": 9.1,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 51,
+          "total": 15507,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 5,
+          "total": 1979,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 5,
+          "total": 1979,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-25T05:24:23.088299+00:00",
+      "seconds": 7.4,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 51,
+          "total": 15558,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 6,
+          "total": 1985,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 6,
+          "total": 1985,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-25T06:24:50.142535+00:00",
+      "seconds": 8.8,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 51,
+          "total": 15609,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 6,
+          "total": 1991,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 6,
+          "total": 1991,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "daily",
+      "finished_at": "2026-12-25T07:03:50.634616+00:00",
+      "seconds": 193.6,
+      "calls": {
+        "coingecko": {
+          "calls": 8,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 47,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "backfill_new_coins": {
+          "added": 0,
+          "total": 19247,
+          "warnings": []
+        },
+        "snapshot_markets": {
+          "added": 51,
+          "total": 15660,
+          "warnings": []
+        },
+        "update_daily_candles": {
+          "added": 0,
+          "total": 19247,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 6,
+          "total": 1997,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 6,
+          "total": 1997,
+          "warnings": []
+        },
+        "prune_news": {
+          "added": 0,
+          "total": 1997,
+          "warnings": []
+        },
+        "model": {
+          "added": 11741,
+          "total": 11741,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-25T08:24:42.420448+00:00",
+      "seconds": 9.1,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 51,
+          "total": 15711,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 1,
+          "total": 1998,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 1,
+          "total": 1998,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-25T09:24:27.265148+00:00",
+      "seconds": 7.3,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 51,
+          "total": 15762,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 4,
+          "total": 2002,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 4,
+          "total": 2002,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-25T10:24:33.706669+00:00",
+      "seconds": 4.8,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 51,
+          "total": 15813,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 0,
+          "total": 2002,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 0,
+          "total": 2002,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-25T11:24:48.458242+00:00",
+      "seconds": 9.4,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 51,
+          "total": 15864,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 1,
+          "total": 2003,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 1,
+          "total": 2003,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-25T12:24:17.514089+00:00",
+      "seconds": 7.8,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 51,
+          "total": 15915,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 1,
+          "total": 2004,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 1,
+          "total": 2004,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-25T13:24:45.103801+00:00",
+      "seconds": 5.0,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 51,
+          "total": 15966,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 0,
+          "total": 2004,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 0,
+          "total": 2004,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-25T14:24:38.821919+00:00",
+      "seconds": 9.0,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 51,
+          "total": 16017,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 1,
+          "total": 2005,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 1,
+          "total": 2005,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-25T15:24:35.627242+00:00",
+      "seconds": 13.0,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 51,
+          "total": 16068,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 3,
+          "total": 2008,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 3,
+          "total": 2008,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-25T16:24:18.076090+00:00",
+      "seconds": 4.4,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 51,
+          "total": 16119,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 0,
+          "total": 2008,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 0,
+          "total": 2008,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-25T17:24:46.310683+00:00",
+      "seconds": 7.5,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 51,
+          "total": 16170,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 1,
+          "total": 2009,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 1,
+          "total": 2009,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-25T18:24:47.782864+00:00",
+      "seconds": 9.4,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 51,
+          "total": 16221,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 6,
+          "total": 2015,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 6,
+          "total": 2015,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-25T19:24:25.053563+00:00",
+      "seconds": 7.4,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 51,
+          "total": 16272,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 1,
+          "total": 2016,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 1,
+          "total": 2016,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-25T20:24:37.188303+00:00",
+      "seconds": 8.8,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 51,
+          "total": 16323,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 4,
+          "total": 2020,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 4,
+          "total": 2020,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-25T21:24:45.462874+00:00",
+      "seconds": 9.5,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 51,
+          "total": 16374,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 9,
+          "total": 2029,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 9,
+          "total": 2029,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-25T22:24:20.199081+00:00",
+      "seconds": 7.5,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 51,
+          "total": 16425,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 2,
+          "total": 2031,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 2,
+          "total": 2031,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-25T23:24:44.426263+00:00",
+      "seconds": 9.3,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 51,
+          "total": 16476,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 7,
+          "total": 2038,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 7,
+          "total": 2038,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-26T00:24:35.337386+00:00",
+      "seconds": 8.8,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 51,
+          "total": 16527,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 3,
+          "total": 2041,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 3,
+          "total": 2041,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "daily",
+      "finished_at": "2026-12-26T00:45:32.081659+00:00",
+      "seconds": 177.4,
+      "calls": {
+        "coingecko": {
+          "calls": 8,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 47,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "backfill_new_coins": {
+          "added": 0,
+          "total": 19247,
+          "warnings": []
+        },
+        "snapshot_markets": {
+          "added": 0,
+          "total": 16527,
+          "warnings": []
+        },
+        "update_daily_candles": {
+          "added": 51,
+          "total": 19298,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 2,
+          "total": 2043,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 2,
+          "total": 2043,
+          "warnings": []
+        },
+        "prune_news": {
+          "added": 0,
+          "total": 2043,
+          "warnings": []
+        },
+        "model": {
+          "added": 11792,
+          "total": 11792,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-26T02:24:40.021143+00:00",
+      "seconds": 8.9,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 51,
+          "total": 16578,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 14,
+          "total": 2057,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 14,
+          "total": 2057,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-26T03:24:39.290411+00:00",
+      "seconds": 8.4,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 51,
+          "total": 16629,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 4,
+          "total": 2061,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 4,
+          "total": 2061,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-26T04:24:39.991157+00:00",
+      "seconds": 9.1,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 51,
+          "total": 16680,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 2,
+          "total": 2063,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 2,
+          "total": 2063,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-26T05:24:43.738489+00:00",
+      "seconds": 7.9,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 51,
+          "total": 16731,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 4,
+          "total": 2067,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 4,
+          "total": 2067,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-26T06:24:32.656447+00:00",
+      "seconds": 8.1,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 51,
+          "total": 16782,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 3,
+          "total": 2070,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 3,
+          "total": 2070,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "daily",
+      "finished_at": "2026-12-26T06:45:33.521865+00:00",
+      "seconds": 175.0,
+      "calls": {
+        "coingecko": {
+          "calls": 8,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 47,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "backfill_new_coins": {
+          "added": 0,
+          "total": 19298,
+          "warnings": []
+        },
+        "snapshot_markets": {
+          "added": 0,
+          "total": 16782,
+          "warnings": []
+        },
+        "update_daily_candles": {
+          "added": 0,
+          "total": 19298,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 0,
+          "total": 2070,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 0,
+          "total": 2070,
+          "warnings": []
+        },
+        "prune_news": {
+          "added": 0,
+          "total": 2070,
+          "warnings": []
+        },
+        "model": {
+          "added": 11792,
+          "total": 11792,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-26T07:27:26.653538+00:00",
+      "seconds": 7.7,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 51,
+          "total": 16833,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 4,
+          "total": 2074,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 4,
+          "total": 2074,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-26T08:24:29.255049+00:00",
+      "seconds": 7.7,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 51,
+          "total": 16884,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 2,
+          "total": 2076,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 2,
+          "total": 2076,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-26T09:24:56.800247+00:00",
+      "seconds": 7.7,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 51,
+          "total": 16935,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 2,
+          "total": 2078,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 2,
+          "total": 2078,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-26T10:24:16.283162+00:00",
+      "seconds": 7.0,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 51,
+          "total": 16986,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 1,
+          "total": 2079,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 1,
+          "total": 2079,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-26T11:24:39.004066+00:00",
+      "seconds": 8.7,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 51,
+          "total": 17037,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 1,
+          "total": 2080,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 1,
+          "total": 2080,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-26T12:24:43.043610+00:00",
+      "seconds": 7.7,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 51,
+          "total": 17088,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 1,
+          "total": 2081,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 1,
+          "total": 2081,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-26T13:24:35.947433+00:00",
+      "seconds": 4.8,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 51,
+          "total": 17139,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 0,
+          "total": 2081,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 0,
+          "total": 2081,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-26T14:24:34.925068+00:00",
+      "seconds": 4.6,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 51,
+          "total": 17190,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 0,
+          "total": 2081,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 0,
+          "total": 2081,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-26T15:24:20.907228+00:00",
+      "seconds": 7.1,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 51,
+          "total": 17241,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 2,
+          "total": 2083,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 2,
+          "total": 2083,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-26T16:24:30.472406+00:00",
+      "seconds": 8.3,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 51,
+          "total": 17292,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 1,
+          "total": 2084,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 1,
+          "total": 2084,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-26T17:24:40.655663+00:00",
+      "seconds": 9.0,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 51,
+          "total": 17343,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 1,
+          "total": 2085,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 1,
+          "total": 2085,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-26T18:24:36.068356+00:00",
+      "seconds": 7.3,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 51,
+          "total": 17394,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 2,
+          "total": 2087,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 2,
+          "total": 2087,
+          "warnings": []
+        }
+      }
+    },
+    {
+      "job": "hourly",
+      "finished_at": "2026-12-26T19:24:38.013805+00:00",
+      "seconds": 8.3,
+      "calls": {
+        "coingecko": {
+          "calls": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "kraken": {
+          "calls": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "gnews": {
+          "calls": 3,
+          "retries": 0,
+          "failures": 0
+        }
+      },
+      "steps": {
+        "snapshot_markets": {
+          "added": 51,
+          "total": 17445,
+          "warnings": []
+        },
+        "fetch_news": {
+          "added": 9,
+          "total": 2096,
+          "warnings": []
+        },
+        "score_news": {
+          "added": 9,
+          "total": 2096,
+          "warnings": []
+        }
+      }
+    }
+  ],
+  "model": {
+    "updated_at": "2026-12-26T06:45:33.512236+00:00",
+    "target": "next_day_return",
+    "features": [
+      "return",
+      "strev_weekly",
+      "return_14d",
+      "return_28d",
+      "usd_v_7d",
+      "usd_v_14d",
+      "momentum_14",
+      "volatility_14",
+      "var_5",
+      "drawdown",
+      "sentiment",
+      "market_sentiment"
+    ],
+    "walk_forward": {
+      "min_train_days": 120,
+      "retrain_every": 7
+    },
+    "train_window": {
+      "from": "2025-12-11",
+      "to": "2026-05-07"
+    },
+    "test_window": {
+      "from": "2026-05-08",
+      "to": "2026-12-24"
+    },
+    "signal_date": "2026-12-25",
+    "cost_bps": 10.0,
+    "metrics": {
+      "EW": {
+        "total_return": -0.15876120869765842,
+        "ann_return": -0.14378964620636747,
+        "ann_vol": 0.5070288842991435,
+        "sharpe": -0.2835926130818468,
+        "sortino": -0.3791587958184731,
+        "max_drawdown": -0.4595744937483327,
+        "hit_rate": 0.5021645021645021,
+        "days": 231
+      },
+      "OLS": {
+        "total_return": -0.3822592121625036,
+        "ann_return": -0.6979291803095505,
+        "ann_vol": 0.35056802350497296,
+        "sharpe": -1.9908523696247786,
+        "sortino": -2.185125662784622,
+        "max_drawdown": -0.44441093179565927,
+        "hit_rate": 0.4675324675324675,
+        "days": 231
+      },
+      "RIDGE": {
+        "total_return": -0.38223440790266305,
+        "ann_return": -0.6978538394649973,
+        "ann_vol": 0.35060282426369294,
+        "sharpe": -1.990439868619348,
+        "sortino": -2.1850985029142054,
+        "max_drawdown": -0.44467495613906816,
+        "hit_rate": 0.4675324675324675,
+        "days": 231
+      },
+      "GBR": {
+        "total_return": -0.05443839314076726,
+        "ann_return": -0.060094173104279516,
+        "ann_vol": 0.23835910763554868,
+        "sharpe": -0.2521161188275783,
+        "sortino": -0.3594571403454858,
+        "max_drawdown": -0.2752806757462828,
+        "hit_rate": 0.43722943722943725,
+        "days": 231
+      }
+    },
+    "fit": {
+      "OLS": {
+        "test_rmse": 0.04853069830030423,
+        "test_r2": -0.036833326686960266,
+        "direction_accuracy": 0.4747466144280726
+      },
+      "RIDGE": {
+        "test_rmse": 0.04852931201659894,
+        "test_r2": -0.0367740930609346,
+        "direction_accuracy": 0.4747466144280726
+      },
+      "GBR": {
+        "test_rmse": 0.050512472692175146,
+        "test_r2": -0.12324145860334657,
+        "direction_accuracy": 0.49561366152797887
+      }
+    }
+  },
+  "news_rotation": 0,
+  "ai_summary": {
+    "date": "2026-12-26",
+    "doc": {
+      "schema_version": "1.1.0",
+      "as_of": "2026-12-26T00:24:35Z",
+      "method": "gemini",
+      "model": "gemini-2.5-flash",
+      "headline": "Crypto market sentiment registers as Greed with 36 articles tracked",
+      "paragraphs": [
+        "Market sentiment is labelled as Greed with a score of 0.2416, based on 36 analysed articles over the 24-hour period. This represents a 0.1939 change in sentiment compared to the previous period.",
+        "Market breadth shows a balanced split across tracked assets, with 26 tokens advancing and 25 declining over the last 24 hours. Top gainers include Canton, Monero, and Bittensor, while Venice Token, Algorand, and Ondo led the declines.",
+        "Recent news headlines cover developments such as China expanding its Bitcoin mining ban, an Ethereum ICO whale purchasing ETH, and Bitcoin ETFs recording a Christmas Eve inflow following previous outflows."
+      ],
+      "key_points": [
+        {
+          "text": "Market sentiment score is 0.2416, categorised as Greed.",
+          "refs": []
+        },
+        {
+          "text": "Market breadth is split evenly with 26 rising assets and 25 falling assets.",
+          "refs": []
+        },
+        {
+          "text": "Top daily gainer Canton rose 7.33% while Venice Token fell 3.16%.",
+          "refs": []
+        },
+        {
+          "text": "Bitcoin ETFs recorded $282M in inflows on Christmas Eve.",
+          "refs": []
+        }
+      ],
+      "sources": [
+        {
+          "id": "c20799510bb25d4f8548e65bacef85c75620c91c",
+          "title": "China moves to expand Bitcoin mining ban to hardware manufacturing, sales and storage",
+          "url": "https://crypto.news/china-bitcoin-mining-ban-hardware-manufacturers/"
+        },
+        {
+          "id": "c2cdb105ec4f512fadc179e5660892ce048aaf78",
+          "title": "Ethereum ICO whale buys $30m worth of ETH after November selloff",
+          "url": "https://crypto.news/ethereum-ico-whale-buys-30m-worth-of-eth-after-november-selloff/"
+        },
+        {
+          "id": "0c891df76dde766e70954c7f2c326e36a0472345",
+          "title": "Bitget launches U.S. Treasury-linked product combining crypto, stock arbitrage",
+          "url": "https://crypto.news/bitget-us-treasury-crypto-stock-arbitrage-product/"
+        },
+        {
+          "id": "dd1b0ccc7f00c9b9f0986149cc7528a40f8cb1d1",
+          "title": "What happens when you return a Christmas gift paid for in Bitcoin?",
+          "url": "https://crypto.news/what-happens-when-you-return-a-christmas-gift-paid-for-in-bitcoin/"
+        },
+        {
+          "id": "0e12a6f8a76d47b36caec7b8f83db541e15d74dd",
+          "title": "$10,000 In A Savings Account Earned Just $37 In 2026. It Still Beat Bitcoin, Gold And Several Big Tech Stocks.",
+          "url": "https://www.ibtimes.com/savings-account-outperformed-bitcoin-gold-nvidia-2026-3811217"
+        }
+      ]
+    }
+  }
+}
